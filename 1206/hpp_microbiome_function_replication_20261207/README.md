@@ -21,3 +21,42 @@ W20 全体、Libre Pro、Libre Pro IQ，以及同设备同季度有至少 20 个
 同队列论文区分按人留出和已有少量个人训练餐的预测。在其结果中，菌群增益取决于个人记录和采样接近用餐的程度，按人留出各时间窗未见稳定增量。这里把问题拆成两种基线。冻结的人群模型用来回答新家庭的预测，已经观测到个人前五天餐次后的模型用来预测该家庭之后的餐次。[HPP 同队列预测研究](https://pmc.ncbi.nlm.nih.gov/articles/PMC13446328/)
 
 个人校准仅使用每个人最初五个自然日内、在截止时刻前已经完整观测到餐后两小时结局的餐次。要求历史至少四餐两日、评估至少三餐两日。带菌群和参照使用同样的历史餐，固定估计并收缩个人偏差和碳水斜率。后续预测冻结后才读取后续餐后结局。分别描述同访视总体、两部位在预测前已经采样、且在预测前七天内采样，以及距离预测起点七天内的回顾性样本。每组至少 100 个家庭才计算同时区间。这是另一个预测场景，适用数据角色与前面的新人群验证不同。
+
+## 通路和新增家庭的覆盖
+
+核对的 5,328 人中，5,312 人有可用口腔功能谱，共 485 个通路。已核对的肠道索引未检出同类功能字段。双部位分类菌群保留在基础模型，新增功能通路来自口腔。
+
+同时位于旧 W20 逐餐和日均合格面板之外的 210 个家庭中，101 人匹配到 CGM 索引。70 个家庭有同一连接上至少两餐，44 个家庭有跨至少两天的三餐（共 201 餐），原逐餐口径要求跨至少三天的五餐，符合该口径的家庭为零。该批家庭只审计覆盖。
+
+## W20 冻结评分
+
+在 1,608 人、1,477 个家庭、32,219 餐逐餐对齐和重算原结局。共同支持筛选保留所有餐。两个设备家庭可有重叠。主要比较是口腔功能通路丰度与本餐碳水的交互，相对已含临床及双部位分类菌群交互的匹配对照。
+
+| 评分组 | 家庭 / 餐 | 整体 ΔR² 百分点，95% 同时区间 | 同一人不同餐次 ΔR² 百分点，95% 同时区间 |
+| --- | ---: | ---: | ---: |
+| W20 全部 | 1,477 / 32,219 | +0.0015 [−0.0176, +0.0205] | −0.0034 [−0.0178, +0.0110] |
+| Libre Pro | 978 / 22,632 | +0.0010 [−0.0213, +0.0232] | −0.0056 [−0.0230, +0.0118] |
+| Libre Pro IQ | 505 / 9,587 | +0.0025 [−0.0333, +0.0383] | +0.0010 [−0.0248, +0.0269] |
+
+口腔丰度 × 纤维在全体家庭的整体和同人比较均略降分。口腔通路报告状态、覆盖度、餐前状态交互及设备部分汇聚也未通过。相对原锁定模型，加入整套修正的个人内增益为 +0.0605 [+0.0043, +0.1166]，分别限制两个设备后区间跨零。整套比较包含临床和分类交互修正。口腔通路本身的增量见表。
+
+新增口腔通路的静态主效应，在原双部位静态效应及读段深度条件下为 −0.0901 [−0.2170, +0.0367] 个 R² 百分点。保留原逐餐模型。它在此前完整留出组上相对原餐前情境模型的静态增益为 +0.2543 [+0.0077, +0.5010] 个 R² 百分点。[原双部位评分](../hpp_meal_microbiome_reserved_20261206/README.md)
+
+## 五天校准后的逐餐结果
+
+前五天提供 12,703 餐历史记录，随后在 1,366 人、1,262 个家庭的 17,100 餐评分。原冻结的匹配对照经个人偏差和碳水斜率校准，整体增加 **5.8065 [4.1514, 7.4615]** 个 R² 百分点。个人内增益为 −0.0374 [−0.7180, +0.6432]。加入通路交互后，相对同样用五天记录校准的模型，整体为 −0.0054 [−0.0196, +0.0089]，个人内为 −0.0100 [−0.0225, +0.0026]。整体校准增益主要落在不同人的平均响应。
+
+1,366 人均有两部位日期。口腔样本中位日期晚于校准截止时间 74 天，肠道晚 15 天。分别有 1 人与 13 人在截止日期前采样，两个部位均提前采样的为零。两个七日时序面板也无合格家庭。因此此处属于同访视回顾评分。第一次个人校准回放因未取出原餐前血糖及其斜率而停止。修复是在签名匹配的原特征表按餐次键连接这两列，并核对每餐的连接和餐前读数。原口腔功能评估的预测保持冻结。
+
+## 保存和复跑
+
+完整聚合 `function_sources_aggregate.json`、`fresh_aggregate.json`、`validation_aggregate.json` 和 `personal_aggregate.json` 位于 Pheno 的 `1206/hpp_microbiome_function_replication_20261207/`。同步的 [summary.json](summary.json) 汇总两种评分口径的 R² 百分点及 95% 同时区间。参与者及逐餐级数据保存在 TRE 私有运行目录。
+
+```bash
+python -B function_sources.py --dataset "$dataset" --project "$project" --cache "$meal_cache" --features "$reserved_meals" --validated "$context_run" --discovery-context "$diary" --work "$private_source" --output function_sources_aggregate.json
+python -B audit_fresh.py --project "$project" --features "$reserved_meals" --dataset "$dataset" --output fresh_aggregate.json
+python -B fit_function.py --project "$project" --cache "$meal_cache" --features "$reserved_meals" --validated "$context_run" --discovery-context "$diary" --prior-micro "$prior_static" --source-data "$private_source" --work "$private_fit"
+python -B score_function.py --dataset "$dataset" --features "$reserved_meals" --source-data "$private_source" --work "$private_fit" --output validation_aggregate.json
+python -B personal_history.py freeze --project "$project" --function-work "$private_fit" --work "$private_personal" --features "$reserved_meals" --dataset "$dataset"
+python -B personal_history.py score --work "$private_personal" --features "$reserved_meals" --dataset "$dataset" --output personal_aggregate.json
+```

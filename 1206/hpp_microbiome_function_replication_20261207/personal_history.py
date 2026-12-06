@@ -37,6 +37,12 @@ def time_split(d):
 
 
 def read_labels(args,rows):
+    baseline_fields = ["baseline_glucose","pre_slope_per_min"]
+    archived = pd.read_parquet(args.features/"reserved_features_TRE_ONLY.parquet",
+                               columns=prior.IDENTITY+baseline_fields)
+    rows = rows[prior.IDENTITY].merge(archived,on=prior.IDENTITY,how="left",validate="one_to_one")
+    if not np.isfinite(rows[baseline_fields].to_numpy(float)).all():
+        raise ValueError("A frozen meal is missing its original premeal glucose features")
     cfg,cgm = reserve.read_config()
     index = dict(tuple(reserve.index_for(args.dataset,rows[PID].unique()).groupby(PID)))
     jobs = ((pid,index[pid],d) for pid,d in rows.groupby(PID))
@@ -96,7 +102,7 @@ def freeze(args):
     fut = d.loc[later].copy()
     if fut[FAMILY].nunique()<100:
         raise ValueError("Fewer than 100 families have separated personal history and evaluation")
-    hist[Y] = read_labels(args,hist)
+    hist[Y] = read_labels(args,hist).to_numpy()
     sets = dict(tuple(hist.groupby(PID)))
     corrected = []
     for pid,x in fut.groupby(PID,sort=False):
@@ -113,6 +119,7 @@ def freeze(args):
     prior.write_json(args.work/"personal_lock.json",dict(code_sha256=prior.digest(Path(__file__)),
         predictions_sha256=prior.digest(path),parent_sha256=parent["prediction_sha256"],
         feature_receipt_sha256=prior.digest(args.features/"features_receipt.json"),
+        feature_sha256=parent["w20_features_sha256"],
         history_meals=len(hist),future_meals=len(fut),future_households=int(fut[FAMILY].nunique()),
         future_outcomes_opened=False))
     print("PERSONAL_FUTURE_FROZEN",len(hist),len(fut),fut[FAMILY].nunique(),flush=True)
@@ -125,12 +132,13 @@ def score(args):
     signature = json.loads(receipt.read_bytes())
     if (prior.digest(f)!=lock["predictions_sha256"] or prior.digest(Path(__file__))!=lock["code_sha256"]
             or prior.digest(receipt)!=lock["feature_receipt_sha256"]
+            or prior.digest(args.features/"reserved_features_TRE_ONLY.parquet")!=lock["feature_sha256"]
             or signature["meal_code_sha256"]!=prior.digest(prior.REFERENCE/"hppmeal/cgm.py")
             or signature["meal_config_sha256"]!=prior.digest(prior.REFERENCE/"config/default.json")):
         raise ValueError("The frozen personal forecast changed")
     d = pd.read_parquet(f)
     rows = d.drop_duplicates(prior.IDENTITY)
-    y = rows[prior.IDENTITY].assign(**{Y:read_labels(args,rows)})
+    y = rows[prior.IDENTITY].assign(**{Y:read_labels(args,rows).to_numpy()})
     d = d.merge(y,on=prior.IDENTITY,how="left",validate="many_to_one")
     d["day"] = d[START]
     panels = {"all":np.ones(len(d),bool),"both_before":d.both_before,

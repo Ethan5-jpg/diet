@@ -1,0 +1,413 @@
+{
+  "date": "2026-12-07",
+  "unit": "R2 percentage points",
+  "scope_order": [
+    "overall",
+    "within"
+  ],
+  "interval_order": [
+    "estimate",
+    "simultaneous_95_lower",
+    "simultaneous_95_upper"
+  ],
+  "w20_previously_used": true,
+  "retained_meal_model": "hpp_meal_microbiome_reserved_20261206",
+  "original_static_prediction_replayed": true,
+  "extra_independent_households_eligible": false,
+  "population": {
+    "available_people_total": 5328,
+    "oral_usable_people": 5312,
+    "oral_pathway_columns": 485,
+    "fields_in_gut_index": []
+  },
+  "fresh": {
+    "candidate_people": 212,
+    "candidate_families": 210,
+    "cgm_index_people": 101,
+    "food_log_people": 212,
+    "eligible": {
+      "at_least_two_same_trace": {
+        "people": 70,
+        "families": 70,
+        "meals": 262
+      },
+      "at_least_three_meals_two_days": {
+        "people": 44,
+        "families": 44,
+        "meals": 201
+      },
+      "original_five_meals_three_days": {
+        "people": 0,
+        "families": 0,
+        "meals": 0
+      }
+    }
+  },
+  "coverage": {
+    "all_meals": {
+      "people": 1608,
+      "families": 1477,
+      "meals": 32219
+    },
+    "libre_pro": {
+      "people": 1073,
+      "families": 978,
+      "meals": 22632
+    },
+    "libre_pro_iq": {
+      "people": 535,
+      "families": 505,
+      "meals": 9587
+    },
+    "same_device_quarter": {
+      "people": 1608,
+      "families": 1477,
+      "meals": 32219
+    }
+  },
+  "calibration_offsets_mg_dl": {
+    "abbott_freestyle_libre_pro": -0.06566064093101959,
+    "abbott_freestyle_libre_pro_iq": 0.39675210494085983
+  },
+  "primary_passes_devices_and_common_support": false,
+  "replicated_function_main": false,
+  "primary_vs_locked_main": {
+    "all_meals": [
+      [
+        0.0192,
+        -0.1646,
+        0.203
+      ],
+      [
+        0.0605,
+        0.0043,
+        0.1166
+      ]
+    ],
+    "libre_pro": [
+      [
+        -0.0578,
+        -0.2781,
+        0.1626
+      ],
+      [
+        0.0668,
+        -0.0017,
+        0.1353
+      ]
+    ],
+    "libre_pro_iq": [
+      [
+        0.1739,
+        -0.1628,
+        0.5106
+      ],
+      [
+        0.0479,
+        -0.0571,
+        0.1529
+      ]
+    ],
+    "same_device_quarter": [
+      [
+        0.0192,
+        -0.1646,
+        0.203
+      ],
+      [
+        0.0605,
+        0.0043,
+        0.1166
+      ]
+    ]
+  },
+  "gains_vs_matched_ref": {
+    "all_meals": {
+      "sensor_calibration": [
+        [
+          0.047,
+          -0.0386,
+          0.1327
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "functional_main": [
+        [
+          -0.0901,
+          -0.217,
+          0.0367
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "taxonomic_interactions": [
+        [
+          0.0056,
+          -0.0238,
+          0.035
+        ],
+        [
+          0.0016,
+          -0.0241,
+          0.0274
+        ]
+      ],
+      "abundance_carb": [
+        [
+          0.0015,
+          -0.0176,
+          0.0205
+        ],
+        [
+          -0.0034,
+          -0.0178,
+          0.011
+        ]
+      ],
+      "reporting_carb": [
+        [
+          -0.0022,
+          -0.0079,
+          0.0036
+        ],
+        [
+          -0.0017,
+          -0.0067,
+          0.0033
+        ]
+      ],
+      "coverage_carb": [
+        [
+          -0.0007,
+          -0.0095,
+          0.0081
+        ],
+        [
+          0.0027,
+          -0.0047,
+          0.0102
+        ]
+      ],
+      "abundance_fiber": [
+        [
+          -0.0023,
+          -0.0107,
+          0.0062
+        ],
+        [
+          -0.0025,
+          -0.0088,
+          0.0039
+        ]
+      ],
+      "abundance_carb_state": [
+        [
+          -0.0043,
+          -0.0126,
+          0.004
+        ],
+        [
+          -0.0044,
+          -0.013,
+          0.0043
+        ]
+      ],
+      "device_partial_pooling": [
+        [
+          -0.0005,
+          -0.0218,
+          0.0208
+        ],
+        [
+          -0.0054,
+          -0.0222,
+          0.0114
+        ]
+      ]
+    },
+    "libre_pro": {
+      "sensor_calibration": [
+        [
+          -0.014,
+          -0.0446,
+          0.0167
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "functional_main": [
+        [
+          -0.0944,
+          -0.2666,
+          0.0778
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "taxonomic_interactions": [
+        [
+          0.019,
+          -0.0189,
+          0.0569
+        ],
+        [
+          0.0132,
+          -0.0196,
+          0.046
+        ]
+      ],
+      "abundance_carb": [
+        [
+          0.001,
+          -0.0213,
+          0.0232
+        ],
+        [
+          -0.0056,
+          -0.023,
+          0.0118
+        ]
+      ]
+    },
+    "libre_pro_iq": {
+      "sensor_calibration": [
+        [
+          0.1696,
+          -0.0808,
+          0.42
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "functional_main": [
+        [
+          -0.0816,
+          -0.2589,
+          0.0957
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "taxonomic_interactions": [
+        [
+          -0.0213,
+          -0.0714,
+          0.0287
+        ],
+        [
+          -0.0214,
+          -0.0661,
+          0.0233
+        ]
+      ],
+      "abundance_carb": [
+        [
+          0.0025,
+          -0.0333,
+          0.0383
+        ],
+        [
+          0.001,
+          -0.0248,
+          0.0269
+        ]
+      ]
+    }
+  },
+  "r2_primary": {
+    "locked_main": 0.3559860406242856,
+    "history_and_host": 0.35616354464290945,
+    "microbial_modifier": 0.35617809038777903
+  },
+  "personal": {
+    "history_meals": 12703,
+    "future_meals": 17100,
+    "panels": {
+      "all": {
+        "people": 1366,
+        "families": 1262,
+        "meals": 17100,
+        "gains_vs_matched_ref": {
+          "before_personal_calibration": [
+            [
+              -0.0006,
+              -0.0245,
+              0.0232
+            ],
+            [
+              -0.0099,
+              -0.0259,
+              0.0061
+            ]
+          ],
+          "personal_prior_model": [
+            [
+              5.8065,
+              4.1514,
+              7.4615
+            ],
+            [
+              -0.0374,
+              -0.718,
+              0.6432
+            ]
+          ],
+          "personal_with_function": [
+            [
+              -0.0054,
+              -0.0196,
+              0.0089
+            ],
+            [
+              -0.01,
+              -0.0225,
+              0.0026
+            ]
+          ]
+        }
+      },
+      "both_before": {
+        "people": 0,
+        "families": 0,
+        "meals": 0
+      },
+      "both_before_7": {
+        "people": 0,
+        "families": 0,
+        "meals": 0
+      },
+      "both_within_7_retrospective": {
+        "people": 0,
+        "families": 0,
+        "meals": 0
+      }
+    },
+    "sample_timing": {
+      "dates_known_both": 1366,
+      "oral_before_cutoff": 1,
+      "gut_before_cutoff": 13,
+      "both_before_cutoff": 0,
+      "oral_median_days_after_cutoff": 74,
+      "gut_median_days_after_cutoff": 15
+    }
+  }
+}
