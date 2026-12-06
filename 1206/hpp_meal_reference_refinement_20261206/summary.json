@@ -1,0 +1,94 @@
+{
+  "aggregate_sha256": "7fa4bae057bcca044369c0097ad1b870d31270cd588c924bcfa1905e5b25e280",
+  "training_people": 2788,
+  "held_people": 924,
+  "held_families": 861,
+  "held_meals": 16899,
+  "candidate": "clock_adjusted_short_history",
+  "passes_early_selection": true,
+  "early_forward_people": [
+    471,
+    485,
+    547
+  ],
+  "development_delta_pp": {
+    "recent7_min3": [
+      -0.5760147,
+      -0.5771057,
+      -0.2698752,
+      -0.4743319
+    ],
+    "short_history_shrink": [
+      1.3015203,
+      2.0393498,
+      2.2729455,
+      1.8712719
+    ],
+    "clock_adjusted": [
+      -0.0588127,
+      0.17588,
+      0.1572573,
+      0.0914416
+    ],
+    "clock_adjusted_short_history": [
+      1.2290189,
+      2.2376477,
+      2.419481,
+      1.9620492
+    ]
+  },
+  "heldout": {
+    "all_prior_min3": {
+      "baseline_r2": 0.2923203,
+      "mean_error_mgdl": 0.6452076,
+      "mae_mgdl": 9.7734918,
+      "history_share": 0.7981537
+    },
+    "clock_adjusted_short_history": {
+      "baseline_r2": 0.3098268,
+      "mean_error_mgdl": 0.4555093,
+      "mae_mgdl": 9.6792726,
+      "history_share": 0.8942541
+    },
+    "paired_baseline_gain_pp": [
+      1.7506576,
+      1.2340775,
+      2.3093702
+    ],
+    "candidate_stool_main_pp": [
+      -0.0524364,
+      -0.2116905,
+      0.1021445
+    ],
+    "candidate_fiber_pp": [
+      0.0045747,
+      -0.0203477,
+      0.0303832
+    ],
+    "candidate_fiber_within_pp": [
+      -0.0008518,
+      -0.0197833,
+      0.0196457
+    ],
+    "baseline_gain_by_prior_meals": {
+      "none": [
+        1787,
+        0.3865567,
+        -0.1628935,
+        0.9553068
+      ],
+      "one_or_two": [
+        1624,
+        14.7044492,
+        10.8469593,
+        18.4277709
+      ],
+      "at_least_three": [
+        13488,
+        -0.0154493,
+        -0.2777034,
+        0.2464171
+      ]
+    }
+  }
+}
