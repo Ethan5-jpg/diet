@@ -17,6 +17,8 @@ NAMES = REFERENCES + ("pooled_variance", "pooled_strong", "half_disagreement") +
     "v1_add_" + name for name in COMPLEMENTS
 ) + ("v1_add_consensus", "pooled_add_consensus")
 COVERAGE = ("5_or_fewer", "6_or_more")
+GATED = ("date_if_covered", "pool_if_covered", "date_and_pool_if_covered")
+GATE_SPLITS = ("archive", 2026120607, 2026120608, 2026120609)
 
 
 def diary_gap(days, rows):
@@ -48,7 +50,8 @@ def factors(mean_dose, daily_std, n_days, gap, train):
     return [relative(raw,1), relative(pooled,1), relative(pooled,2), relative(repeat,1)]
 
 
-def fit_partition(data, time_windows, gaps, seed):
+def fit_partition(data, time_windows, gaps, seed, gates=False):
+    names = NAMES + GATED if gates else NAMES
     person, raw, taxa, core, unit, estimators, ecological, two, daily, count = data
     basis, fit, clr, pca, phenotype = estimators
     folds = locked.previous.family_partition(person,seed)
@@ -58,8 +61,9 @@ def fit_partition(data, time_windows, gaps, seed):
     supported = np.isfinite(dose) & person.age_calendar_years.notna().to_numpy() & person.sex_code.isin([0,1]).to_numpy()
     response_oof = np.full(len(person), np.nan)
     main_oof = np.full(len(person), np.nan)
-    corrections = np.full((len(person),len(NAMES)), np.nan)
+    corrections = np.full((len(person),len(names)), np.nan)
     encoder_cache = {}
+    eligible_before_microbiome, missing_microbiome = 0, 0
 
     def encoding(blocks):
         if blocks not in encoder_cache:
@@ -71,7 +75,11 @@ def fit_partition(data, time_windows, gaps, seed):
         blocks = tuple(i for i in range(5) if i != outer)
         micro = encoding(blocks)
         y = core.target(person,"D_Glu",enc,phenotype)
-        eligible = supported & np.isfinite(y) & ~micro["missing"].any(axis=1)
+        phenotype_support = supported & np.isfinite(y)
+        without_profiles = micro["missing"].any(axis=1)
+        eligible_before_microbiome += int((~enc & phenotype_support).sum())
+        missing_microbiome += int((~enc & phenotype_support & without_profiles).sum())
+        eligible = phenotype_support & ~without_profiles
         train, test = eligible & enc, eligible & ~enc
         if np.intersect1d(family[train],family[test]).size or not np.all(count[train|test]>=3):
             raise ValueError("Unexpected training or diary membership")
@@ -160,10 +168,22 @@ def fit_partition(data, time_windows, gaps, seed):
             complement(pc_norm),
         ])
         consensus = .25*np.mean(extra,axis=1)
+        gate_predictions = []
+        if gates:
+            high = count>=6
+            high_train = train & high
+            # Fit the projection in the covered group. Corrections stay zero outside that group.
+            _, date_high = archived.orthogonal(protect,protect_test,date_tr,date_va,high_train)
+            pool_train = (variants[0]-old)*blend_train
+            pool_test = (variants[0]-old)*blend_test
+            _, pool_high = archived.orthogonal(d,dt,pool_train,pool_test,high_train)
+            date_add = np.where(high[test],.25*date_high[test],0.)
+            pool_add = np.where(high[test],pool_high[test],0.)
+            gate_predictions = [incumbent[test]+delta for delta in (date_add,pool_add,date_add+pool_add)]
         corrections[test] = np.column_stack([
             ml_test[test], blend_test[test], incumbent[test],
             *[x[test] for x in calibrated], incumbent[test,None]+.25*extra,
-            incumbent[test]+consensus, calibrated[0][test]+consensus,
+            incumbent[test]+consensus, calibrated[0][test]+consensus, *gate_predictions,
         ])
         print("REFINE_FOLD",seed,outer,int(test.sum()),int(timing.sum()),flush=True)
 
@@ -182,11 +202,12 @@ def fit_partition(data, time_windows, gaps, seed):
         ty = y[mask]
         delta = pred_error[mask,2,None]**2 - pred_error[mask]**2
         stratum[k] = dict(n=int(mask.sum()),vs_v1_pp=dict(zip(
-            NAMES,(100*delta.sum(axis=0)/np.sum((ty-ty.mean())**2)).tolist())))
+            names,(100*delta.sum(axis=0)/np.sum((ty-ty.mean())**2)).tolist())))
     output = dict(split=seed,people=len(y),families=len(groups),main_r2=float(1-error@error/tss),
-                  delta_pp=dict(zip(NAMES,household.sum(axis=1).tolist())),
-                  positive_folds=dict(zip(NAMES,(positive>0).sum(axis=0).tolist())),
-                  coverage=stratum)
+                  delta_pp=dict(zip(names,household.sum(axis=1).tolist())),
+                  positive_folds=dict(zip(names,(positive>0).sum(axis=0).tolist())),
+                  coverage=stratum, eligible_before_microbiome=eligible_before_microbiome,
+                  missing_microbiome=missing_microbiome)
     return output,groups,household
 
 
@@ -195,7 +216,11 @@ def main():
     parser.add_argument("--project-root",required=True,type=Path)
     parser.add_argument("--reference",required=True,type=Path)
     parser.add_argument("--output",required=True,type=Path)
+    parser.add_argument("--coverage-gate",action="store_true")
     args=parser.parse_args()
+    splits = GATE_SPLITS if args.coverage_gate else SPLITS
+    names = NAMES + GATED if args.coverage_gate else NAMES
+    fresh = splits[1:] if args.coverage_gate else splits[-2:]
     project, output = args.project_root.resolve(),args.output.resolve()
     if output.is_relative_to(project):
         parser.error("Output must be outside the input project")
@@ -208,43 +233,47 @@ def main():
     np.testing.assert_array_equal(rows,data[0].input_row.to_numpy())
     windows,gaps = archived.early_late(days,rows),diary_gap(days,rows)
 
-    results, aggregated, families = [],[],None
-    for seed in SPLITS:
-        split, groups, gains = fit_partition(data,windows,gaps,seed)
-        if (split["people"],split["families"]) != (3029,2782):
+    results, aggregated, partition_families = [],[],[]
+    for seed in splits:
+        split, groups, gains = fit_partition(data,windows,gaps,seed,args.coverage_gate)
+        if not args.coverage_gate and (split["people"],split["families"]) != (3029,2782):
             raise ValueError("Historical scoring cohort changed")
-        if families is not None:
-            np.testing.assert_array_equal(groups,families)
-        families = groups
         if seed in prior["splits"]:
             old = prior["results"][prior["splits"].index(seed)]
+            if (split["people"],split["families"]) != (old["people"],old["families"]):
+                raise ValueError("Published reference membership did not reproduce")
             np.testing.assert_allclose(old["main_r2"],split["main_r2"],rtol=0,atol=1e-7)
             for here, there in zip(REFERENCES,("method_a","previous_blend","reliability_blend")):
                 np.testing.assert_allclose(split["delta_pp"][here],old["delta_pp"][there],rtol=0,atol=1e-6)
         results.append(split)
         aggregated.append(gains)
+        partition_families.append(groups)
         print("REFINE_PARTITION",json.dumps(split,separators=(",",":")),flush=True)
-    household = np.mean(aggregated,axis=0)
+    families = np.unique(np.concatenate(partition_families))
     n = len(families)
+    # A family contributes zero paired loss in any partition where its profile is unsupported.
+    household = np.zeros((len(names),n))
+    for groups, gains in zip(partition_families,aggregated):
+        household[:,np.searchsorted(families,groups)] += gains/len(aggregated)
     boot = np.random.default_rng(2026120606).multinomial(n,np.ones(n)/n,size=4000)
     ci_off = locked.previous.simultaneous_ci(household,boot)
     ci_v1 = locked.previous.simultaneous_ci(household-household[[2]],boot)
     table = {}
-    for i,name in enumerate(NAMES):
+    for i,name in enumerate(names):
         d = [r["delta_pp"][name] for r in results]
         p = [r["positive_folds"][name] for r in results]
         gap = np.array(d)-[r["delta_pp"]["diary_v1"] for r in results]
-        table[name] = dict(all_pp=float(np.mean(d)),fresh_pp=float(np.mean(d[-2:])),
+        table[name] = dict(all_pp=float(np.mean(d)),fresh_pp=float(np.mean(d[-len(fresh):])),
                            delta_vs_v1=float(np.mean(gap)),by_split=d,positive_folds=p,
                            ci_off=ci_off[i].tolist(),ci_vs_v1=ci_v1[i].tolist(),
                            stable_points=bool(min(d)>=.10 and min(p)>=3),
                            coverage_vs_v1={k:float(np.mean([r["coverage"][k]["vs_v1_pp"][name]
                                                            for r in results])) for k in COVERAGE})
         print("REFINE_RESULT",name,json.dumps(table[name],separators=(",",":")),flush=True)
-    output.write_text(json.dumps(dict(splits=list(SPLITS),results=results,summary=table,
-                                      new_family_partitions=list(SPLITS[-2:]),
+    output.write_text(json.dumps(dict(splits=list(splits),results=results,summary=table,
+                                      new_family_partitions=list(fresh),
                                       confirmation_outcomes_used=False),indent=2,allow_nan=False)+"\n",encoding="utf-8")
-    print("HPP_DIARY_REFINEMENT_COMPLETE",flush=True)
+    print("HPP_COVERAGE_GATED_COMPLETE" if args.coverage_gate else "HPP_DIARY_REFINEMENT_COMPLETE",flush=True)
 
 
 if __name__=="__main__":
