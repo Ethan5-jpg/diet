@@ -67,7 +67,7 @@ def dates(args,frame):
     a = project(args.project/"analysis/shared/sample_registry_TRE_ONLY.parquet",KEY+field,frame[PID].unique())
     stamp = a.abundance_calendar_date.fillna(a.linked_index_calendar_date)
     a["sample"] = pd.to_datetime(stamp,errors="raise").dt.normalize().where(
-        ~a.date_conflict_between_linked_sources.fillna(False))
+        ~a.date_conflict_between_linked_sources.fillna(False).astype(bool))
     wide = a.pivot(index=PID,columns="site",values="sample").reset_index()
     z = frame.merge(wide,on=PID,how="left",validate="many_to_one")
     delta = np.column_stack([(z.cutoff-z[site]).dt.days.to_numpy(float) for site in ("oral","gut")])
