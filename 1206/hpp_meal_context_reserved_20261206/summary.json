@@ -1,0 +1,126 @@
+{
+  "full_report_sha256": "22fa072b45d499162660831e86523ec0156f0a12ecdaf82d8a3ec6290e9cc90c",
+  "passed": true,
+  "draws": 5000,
+  "scope": {
+    "roster_people": 1878,
+    "roster_families": 1710,
+    "eligible_people": 1616,
+    "eligible_families": 1485,
+    "meals": 32353,
+    "known_device_people": 1616,
+    "family_overlap": 0,
+    "participant_overlap": 0
+  },
+  "freeze": {
+    "fit_people": 2788,
+    "fit_families": 2535,
+    "source_reference_replay_meals": 16899,
+    "earlier_same_day_meal_share": 0.443576
+  },
+  "models": {
+    "personal_reference": {
+      "r2": 0.319416,
+      "mae_mgdl": 9.39194,
+      "mean_error_mgdl": 0.438112
+    },
+    "same_day": {
+      "r2": 0.335731,
+      "mae_mgdl": 9.263054,
+      "mean_error_mgdl": 0.445134
+    },
+    "combined": {
+      "r2": 0.353784,
+      "mae_mgdl": 9.128291,
+      "mean_error_mgdl": 0.440852
+    }
+  },
+  "gains": {
+    "same_day": {
+      "delta_r2_pp": [
+        1.631464,
+        1.332716,
+        1.943992
+      ],
+      "cohort_centered_delta_pp": [
+        1.634014,
+        1.331923,
+        1.949039
+      ],
+      "within_person_delta_pp": [
+        1.309208,
+        1.01683,
+        1.618217
+      ],
+      "mae_improvement_mgdl": [
+        0.128886,
+        0.106183,
+        0.151759
+      ]
+    },
+    "combined": {
+      "delta_r2_pp": [
+        3.436762,
+        3.034674,
+        3.854179
+      ],
+      "cohort_centered_delta_pp": [
+        3.437752,
+        3.029052,
+        3.850171
+      ],
+      "within_person_delta_pp": [
+        2.634517,
+        2.241581,
+        3.033823
+      ],
+      "mae_improvement_mgdl": [
+        0.263649,
+        0.227435,
+        0.298593
+      ]
+    }
+  },
+  "subgroups": {
+    "same_day_available": {
+      "people": 1587,
+      "families": 1460,
+      "meals": 14351,
+      "delta_r2_pp": [
+        5.1464,
+        4.396621,
+        5.922464
+      ]
+    },
+    "same_day_unavailable": {
+      "people": 1616,
+      "families": 1485,
+      "meals": 18002,
+      "delta_r2_pp": [
+        2.272063,
+        1.801819,
+        2.735259
+      ]
+    },
+    "libre_pro_iq": {
+      "people": 540,
+      "families": 510,
+      "meals": 9640,
+      "delta_r2_pp": [
+        3.811245,
+        3.015973,
+        4.639946
+      ]
+    },
+    "family_started_later": {
+      "people": 417,
+      "families": 394,
+      "meals": 7553,
+      "delta_r2_pp": [
+        3.809539,
+        2.885224,
+        4.717432
+      ]
+    }
+  }
+}
