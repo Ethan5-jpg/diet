@@ -1,0 +1,238 @@
+{
+  "full_report_sha256": "8fd910febbc65ae53dd524d7fd04be88f52419e09386662e2d343505e663a9cc",
+  "forecast_replay_sha256": "196c7763c62ea9fcabac0cbc78011d6449c73fa20aa8859aa70b799125060fa9",
+  "passed_joint_interaction_rule": false,
+  "scope": {
+    "fit_people": 2788,
+    "fit_families": 2535,
+    "scored_people": 1616,
+    "scored_families": 1485,
+    "scored_meals": 32353
+  },
+  "timing": {
+    "known_dates_both": 1616,
+    "oral_before_cgm_people": 0,
+    "gut_before_cgm_people": 16,
+    "both_before_cgm_people": 0
+  },
+  "historical_four_clr_pearson": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "scores": {
+    "meal_level": {
+      "r2": {
+        "context": 0.3537838,
+        "both_site_main": 0.3563273,
+        "oral_pcs": 0.356291,
+        "gut_pcs": 0.3564529,
+        "both_site_pcs": 0.3564177,
+        "four_gut_taxa": 0.3562346,
+        "both_site_by_premeal_state": 0.3564446
+      },
+      "joint_direction": [
+        0.620139,
+        -0.087059,
+        1.304861
+      ],
+      "gains": {
+        "both_site_main_vs_context": {
+          "pp": 0.254346,
+          "ci95_pp": [
+            0.066793,
+            0.441098
+          ],
+          "simultaneous95_pp": [
+            0.00774,
+            0.500951
+          ]
+        },
+        "oral_fiber": {
+          "pp": -0.003629,
+          "ci95_pp": [
+            -0.030825,
+            0.023474
+          ],
+          "simultaneous95_pp": [
+            -0.039903,
+            0.032646
+          ]
+        },
+        "gut_fiber": {
+          "pp": 0.012565,
+          "ci95_pp": [
+            -0.015922,
+            0.039984
+          ],
+          "simultaneous95_pp": [
+            -0.024586,
+            0.049715
+          ]
+        },
+        "both_site_fiber": {
+          "pp": 0.00904,
+          "ci95_pp": [
+            -0.033632,
+            0.04987
+          ],
+          "simultaneous95_pp": [
+            -0.046268,
+            0.064348
+          ]
+        },
+        "four_gut_taxa_fiber": {
+          "pp": -0.00927,
+          "ci95_pp": [
+            -0.028167,
+            0.00962
+          ],
+          "simultaneous95_pp": [
+            -0.03417,
+            0.015629
+          ]
+        },
+        "additional_premeal_state_interaction": {
+          "pp": 0.002695,
+          "ci95_pp": [
+            -0.013242,
+            0.019303
+          ],
+          "simultaneous95_pp": [
+            -0.018735,
+            0.024125
+          ]
+        },
+        "combined_vs_gut_fiber": {
+          "pp": -0.003525,
+          "ci95_pp": [
+            -0.031842,
+            0.024859
+          ],
+          "simultaneous95_pp": [
+            -0.041497,
+            0.034447
+          ]
+        }
+      }
+    },
+    "within_person": {
+      "r2": {
+        "context": 0.4294442,
+        "both_site_main": 0.4294442,
+        "oral_pcs": 0.4293025,
+        "gut_pcs": 0.4293796,
+        "both_site_pcs": 0.4292386,
+        "four_gut_taxa": 0.429347,
+        "both_site_by_premeal_state": 0.4292544
+      },
+      "joint_direction": [
+        0.122115,
+        -0.480992,
+        0.713207
+      ],
+      "gains": {
+        "both_site_main_vs_context": {
+          "pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "simultaneous95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "oral_fiber": {
+          "pp": -0.014178,
+          "ci95_pp": [
+            -0.034631,
+            0.005959
+          ],
+          "simultaneous95_pp": [
+            -0.040953,
+            0.012598
+          ]
+        },
+        "gut_fiber": {
+          "pp": -0.006461,
+          "ci95_pp": [
+            -0.02975,
+            0.016249
+          ],
+          "simultaneous95_pp": [
+            -0.036314,
+            0.023392
+          ]
+        },
+        "both_site_fiber": {
+          "pp": -0.020567,
+          "ci95_pp": [
+            -0.053217,
+            0.011575
+          ],
+          "simultaneous95_pp": [
+            -0.062494,
+            0.021359
+          ]
+        },
+        "four_gut_taxa_fiber": {
+          "pp": -0.009727,
+          "ci95_pp": [
+            -0.024642,
+            0.005898
+          ],
+          "simultaneous95_pp": [
+            -0.029623,
+            0.010169
+          ]
+        },
+        "additional_premeal_state_interaction": {
+          "pp": 0.001581,
+          "ci95_pp": [
+            -0.015696,
+            0.02039
+          ],
+          "simultaneous95_pp": [
+            -0.021971,
+            0.025134
+          ]
+        },
+        "combined_vs_gut_fiber": {
+          "pp": -0.014106,
+          "ci95_pp": [
+            -0.035517,
+            0.007082
+          ],
+          "simultaneous95_pp": [
+            -0.042104,
+            0.013891
+          ]
+        }
+      }
+    }
+  },
+  "libre_pro_iq": {
+    "people": 540,
+    "families": 510,
+    "meals": 9640,
+    "meal_level": [
+      -0.023491,
+      -0.124324,
+      0.077341
+    ],
+    "within_person": [
+      -0.051706,
+      -0.126382,
+      0.022971
+    ]
+  },
+  "main_mean_check": {
+    "original_mean_error_mgdl": 0.440852,
+    "mean_microbiome_adjustment_mgdl": 0.044516,
+    "with_microbiome_mean_error_mgdl": 0.396336,
+    "max_positive_mean_bias_gain_pp": 0.028903,
+    "lower_bound_cohort_centered_gain_point_pp": 0.225443
+  }
+}
