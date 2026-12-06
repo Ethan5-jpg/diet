@@ -89,7 +89,7 @@ def upf_history(days, food):
     if f.duplicated(IDS).any() or not (f.UPF_lower_pp.ge(0)&f.UPF_upper_pp.le(100+1e-7)
                                      &f.UPF_upper_pp.ge(f.UPF_lower_pp)).all():
         raise ValueError("W14 UPF bounds must be ordered and use unique energy-eligible days")
-    t = f.set_index(IDS)[list(FOOD_KEYS)].to_numpy(float)
+    t = f.set_index(IDS)[list(FOOD_KEYS)].to_numpy(dtype=float,copy=True)
     t[:,:2] *= t[:,[2]]
     values = pd.DataFrame(t,index=pd.MultiIndex.from_frame(f[IDS]))
     blocks = [values.reindex(pd.MultiIndex.from_arrays(
