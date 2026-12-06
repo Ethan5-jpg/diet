@@ -1,0 +1,289 @@
+{
+  "sha256": {
+    "context_aggregate.json": "3153f779788ed6a21450c80547d66abf166ff3168ce1a27e015dac6f25722763",
+    "context_diagnostics.json": "657816e968e4f108dde7eeb2f462a1fa1798cdf32e536bdad74b3e33bb707b57"
+  },
+  "training_people": 2788,
+  "held_people": 924,
+  "held_families": 861,
+  "held_meals": 16899,
+  "forward_window_people": [
+    471,
+    485,
+    547
+  ],
+  "held_support": {
+    "past_same_day_cgm": 0.421445,
+    "earlier_diary_6h": 0.682111,
+    "prior_fiber_24h": 0.487011,
+    "reference": 0.894254
+  },
+  "baselines": {
+    "personal_reference": {
+      "r2": 0.309827,
+      "mae_mgdl": 9.679273,
+      "mean_error_mgdl": 0.455509
+    },
+    "same_day": {
+      "r2": 0.327381,
+      "mae_mgdl": 9.560175,
+      "mean_error_mgdl": 0.474095
+    },
+    "prior_diet": {
+      "r2": 0.314063,
+      "mae_mgdl": 9.653039,
+      "mean_error_mgdl": 0.38952
+    },
+    "state_dose": {
+      "r2": 0.323885,
+      "mae_mgdl": 9.556305,
+      "mean_error_mgdl": 0.539116
+    },
+    "combined": {
+      "r2": 0.342489,
+      "mae_mgdl": 9.433807,
+      "mean_error_mgdl": 0.502765
+    }
+  },
+  "comparisons": {
+    "same_day": {
+      "forward_pp": [
+        0.949729,
+        1.268981,
+        1.748703
+      ],
+      "held_pp": 1.755396,
+      "ci95_pp": [
+        1.355816,
+        2.167935
+      ],
+      "simultaneous95_pp": [
+        1.185406,
+        2.325385
+      ],
+      "within_person_pp": 1.464726
+    },
+    "prior_diet": {
+      "forward_pp": [
+        0.020686,
+        0.126652,
+        0.224582
+      ],
+      "held_pp": 0.423581,
+      "ci95_pp": [
+        0.194127,
+        0.649986
+      ],
+      "simultaneous95_pp": [
+        0.104688,
+        0.742474
+      ],
+      "within_person_pp": 0.300039
+    },
+    "state_dose": {
+      "forward_pp": [
+        0.988958,
+        1.076415,
+        1.787119
+      ],
+      "held_pp": 1.405813,
+      "ci95_pp": [
+        0.93935,
+        1.857362
+      ],
+      "simultaneous95_pp": [
+        0.756694,
+        2.054931
+      ],
+      "within_person_pp": 1.099989
+    },
+    "combined": {
+      "forward_pp": [
+        1.834683,
+        2.324198,
+        3.470359
+      ],
+      "held_pp": 3.266181,
+      "ci95_pp": [
+        2.639849,
+        3.860318
+      ],
+      "simultaneous95_pp": [
+        2.401549,
+        4.130812
+      ],
+      "within_person_pp": 2.637347
+    },
+    "personal_reference__fiber_by_state": {
+      "forward_pp": [
+        -0.019535,
+        0.01353,
+        0.016971
+      ],
+      "held_pp": 0.004145,
+      "ci95_pp": [
+        -0.020678,
+        0.032339
+      ],
+      "simultaneous95_pp": [
+        -0.033347,
+        0.041637
+      ],
+      "within_person_pp": 0.009138
+    },
+    "personal_reference__fiber_by_carb": {
+      "forward_pp": [
+        -0.039247,
+        -0.052337,
+        -0.003689
+      ],
+      "held_pp": 0.008354,
+      "ci95_pp": [
+        -0.016364,
+        0.03342
+      ],
+      "simultaneous95_pp": [
+        -0.026471,
+        0.043179
+      ],
+      "within_person_pp": 0.010926
+    },
+    "personal_reference__prior_day_fiber": {
+      "forward_pp": [
+        -0.004304,
+        0.000716,
+        -0.005617
+      ],
+      "held_pp": 0.003658,
+      "ci95_pp": [
+        -0.005139,
+        0.012489
+      ],
+      "simultaneous95_pp": [
+        -0.008672,
+        0.015988
+      ],
+      "within_person_pp": -0.000226
+    },
+    "personal_reference__current_carb": {
+      "forward_pp": [
+        0.020853,
+        0.045016,
+        -0.000974
+      ],
+      "held_pp": 0.009275,
+      "ci95_pp": [
+        -0.026448,
+        0.045801
+      ],
+      "simultaneous95_pp": [
+        -0.041408,
+        0.059957
+      ],
+      "within_person_pp": -0.001565
+    },
+    "combined__fiber_by_state": {
+      "forward_pp": [
+        -0.022663,
+        0.014462,
+        0.017356
+      ],
+      "held_pp": 0.001244,
+      "ci95_pp": [
+        -0.021911,
+        0.025608
+      ],
+      "simultaneous95_pp": [
+        -0.031895,
+        0.034382
+      ],
+      "within_person_pp": 0.006396
+    },
+    "combined__fiber_by_carb": {
+      "forward_pp": [
+        -0.028845,
+        -0.053749,
+        -0.000869
+      ],
+      "held_pp": 0.002726,
+      "ci95_pp": [
+        -0.021039,
+        0.02619
+      ],
+      "simultaneous95_pp": [
+        -0.030128,
+        0.03558
+      ],
+      "within_person_pp": 0.007348
+    },
+    "combined__prior_day_fiber": {
+      "forward_pp": [
+        -0.010458,
+        0.001153,
+        -0.004666
+      ],
+      "held_pp": 0.000104,
+      "ci95_pp": [
+        -0.007453,
+        0.007798
+      ],
+      "simultaneous95_pp": [
+        -0.010473,
+        0.010682
+      ],
+      "within_person_pp": -0.00306
+    },
+    "combined__current_carb": {
+      "forward_pp": [
+        0.032342,
+        0.042399,
+        -0.003808
+      ],
+      "held_pp": 0.001613,
+      "ci95_pp": [
+        -0.031292,
+        0.034088
+      ],
+      "simultaneous95_pp": [
+        -0.044345,
+        0.047571
+      ],
+      "within_person_pp": -0.006428
+    }
+  },
+  "diagnostics": {
+    "combined_vs_same_day": [
+      1.510785,
+      1.025508,
+      1.955744
+    ],
+    "earlier_same_day": {
+      "people": 909,
+      "meals": 7122,
+      "same_day_vs_reference": [
+        3.728883,
+        2.882214,
+        4.540741
+      ],
+      "combined_vs_reference": [
+        4.471585,
+        3.393745,
+        5.548763
+      ]
+    },
+    "no_eligible_same_day": {
+      "people": 924,
+      "meals": 9777,
+      "same_day_vs_reference": [
+        0.123035,
+        -0.148334,
+        0.397393
+      ],
+      "combined_vs_reference": [
+        2.401265,
+        1.732895,
+        3.029422
+      ]
+    }
+  }
+}
