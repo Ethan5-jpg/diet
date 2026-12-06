@@ -1,0 +1,512 @@
+{
+  "units": "R2 percentage points",
+  "interval_fields": [
+    "point",
+    "simultaneous_95_lower",
+    "simultaneous_95_upper"
+  ],
+  "coverage_fields": [
+    "people_with_repeated_days",
+    "families_with_repeated_days",
+    "repeated_outcome_days",
+    "all_eligible_outcome_days"
+  ],
+  "source": {
+    "events": 1173151,
+    "raw_categories": 34,
+    "complete_diary_days": 35348,
+    "missing_or_negative_fiber_events": 52601,
+    "sources": {
+      "cereal_other": [
+        139821,
+        22.2794
+      ],
+      "fruit": [
+        98423,
+        14.2828
+      ],
+      "legumes": [
+        27796,
+        10.4475
+      ],
+      "nuts_seeds": [
+        58808,
+        5.2157
+      ],
+      "other_fiber": [
+        632566,
+        21.6666
+      ],
+      "vegetables": [
+        184264,
+        19.1923
+      ],
+      "wholegrain": [
+        31473,
+        6.9157
+      ]
+    },
+    "coverage": {
+      "calendar": {
+        "3": [
+          204,
+          199,
+          732,
+          862
+        ],
+        "5": [
+          67,
+          65,
+          239,
+          284
+        ]
+      },
+      "early": {
+        "3": [
+          1157,
+          1100,
+          5249,
+          5632
+        ],
+        "5": [
+          566,
+          550,
+          2350,
+          2582
+        ]
+      },
+      "w20": {
+        "3": [
+          598,
+          572,
+          2585,
+          2810
+        ],
+        "5": [
+          277,
+          273,
+          1113,
+          1222
+        ]
+      }
+    }
+  },
+  "original": {
+    "selection": null,
+    "passed": false,
+    "w20": {
+      "total_fiber_3": {
+        "overall_vs_history_pp": [
+          -0.1254,
+          -0.92179,
+          0.67099
+        ],
+        "within_vs_history_pp": [
+          -0.02878,
+          -0.33541,
+          0.27785
+        ],
+        "overall_vs_locked_pp": -0.25544,
+        "within_vs_locked_pp": -0.22976
+      },
+      "wholegrain_fiber_3": {
+        "overall_vs_history_pp": [
+          -0.07988,
+          -0.35402,
+          0.19426
+        ],
+        "within_vs_history_pp": [
+          -0.0272,
+          -0.1415,
+          0.08709
+        ],
+        "overall_vs_locked_pp": -0.14539,
+        "within_vs_locked_pp": -0.13942
+      },
+      "legume_fiber_3": {
+        "overall_vs_history_pp": [
+          -0.03441,
+          -0.22525,
+          0.15643
+        ],
+        "within_vs_history_pp": [
+          -0.04318,
+          -0.19801,
+          0.11165
+        ],
+        "overall_vs_locked_pp": -1.19172,
+        "within_vs_locked_pp": -1.19578
+      },
+      "plant_sources_3": {
+        "overall_vs_history_pp": [
+          -0.29994,
+          -0.96721,
+          0.36733
+        ],
+        "within_vs_history_pp": [
+          -0.15317,
+          -0.44751,
+          0.14118
+        ],
+        "overall_vs_locked_pp": -3.5048,
+        "within_vs_locked_pp": -1.19513
+      },
+      "total_fiber_5": {
+        "overall_vs_history_pp": [
+          -26.67951,
+          -112.70745,
+          59.34844
+        ],
+        "within_vs_history_pp": [
+          -1.06537,
+          -3.74468,
+          1.61393
+        ],
+        "overall_vs_locked_pp": -3670.25088,
+        "within_vs_locked_pp": -174.65679
+      },
+      "carbohydrate_3": {
+        "overall_vs_history_pp": [
+          0.08141,
+          -0.12934,
+          0.29217
+        ],
+        "within_vs_history_pp": [
+          0.00051,
+          -0.07634,
+          0.07737
+        ],
+        "overall_vs_locked_pp": -0.14051,
+        "within_vs_locked_pp": -0.2625
+      },
+      "fat_3": {
+        "overall_vs_history_pp": [
+          0.00646,
+          -0.19038,
+          0.20329
+        ],
+        "within_vs_history_pp": [
+          -0.0176,
+          -0.11613,
+          0.08094
+        ],
+        "overall_vs_locked_pp": -0.05052,
+        "within_vs_locked_pp": -0.29024
+      }
+    },
+    "calendar": {
+      "total_fiber_3": {
+        "overall_vs_history_pp": [
+          -0.00805,
+          -1.76828,
+          1.75217
+        ],
+        "within_vs_history_pp": [
+          -0.04669,
+          -1.34976,
+          1.25639
+        ],
+        "overall_vs_locked_pp": 0.75878,
+        "within_vs_locked_pp": -0.13819
+      },
+      "wholegrain_fiber_3": {
+        "overall_vs_history_pp": [
+          0.02155,
+          -0.49602,
+          0.53913
+        ],
+        "within_vs_history_pp": [
+          0.00581,
+          -0.33452,
+          0.34614
+        ],
+        "overall_vs_locked_pp": 0.25742,
+        "within_vs_locked_pp": -0.29925
+      },
+      "legume_fiber_3": {
+        "overall_vs_history_pp": [
+          0.09566,
+          -0.77933,
+          0.97064
+        ],
+        "within_vs_history_pp": [
+          -0.08746,
+          -0.34311,
+          0.1682
+        ],
+        "overall_vs_locked_pp": -5.29835,
+        "within_vs_locked_pp": 0.18753
+      },
+      "plant_sources_3": {
+        "overall_vs_history_pp": [
+          -0.2148,
+          -1.29288,
+          0.86329
+        ],
+        "within_vs_history_pp": [
+          -0.05902,
+          -0.90591,
+          0.78787
+        ],
+        "overall_vs_locked_pp": -9.29627,
+        "within_vs_locked_pp": -5.20826
+      },
+      "total_fiber_5": {
+        "overall_vs_history_pp": [
+          -26.36777,
+          -119.18129,
+          66.44576
+        ],
+        "within_vs_history_pp": [
+          -1.54676,
+          -6.47599,
+          3.38247
+        ],
+        "overall_vs_locked_pp": -3554.50953,
+        "within_vs_locked_pp": -208.98493
+      },
+      "carbohydrate_3": {
+        "overall_vs_history_pp": [
+          -0.02344,
+          -0.47656,
+          0.42968
+        ],
+        "within_vs_history_pp": [
+          -0.07973,
+          -0.24444,
+          0.08499
+        ],
+        "overall_vs_locked_pp": 1.18866,
+        "within_vs_locked_pp": 0.21848
+      },
+      "fat_3": {
+        "overall_vs_history_pp": [
+          -0.1379,
+          -0.46905,
+          0.19325
+        ],
+        "within_vs_history_pp": [
+          -0.11203,
+          -0.29057,
+          0.0665
+        ],
+        "overall_vs_locked_pp": 1.21156,
+        "within_vs_locked_pp": 0.01674
+      }
+    },
+    "five_day_absolute_history_adjustment_max_mg_dl": {
+      "w20": 1216.34,
+      "calendar": 646.78
+    }
+  },
+  "stability": {
+    "post_review_sensitivity": true,
+    "selection": null,
+    "passed": false,
+    "w20": {
+      "total_fiber_3": {
+        "overall_vs_history_pp": [
+          -0.09809,
+          -0.86803,
+          0.67184
+        ],
+        "within_vs_history_pp": [
+          -0.02032,
+          -0.31927,
+          0.27863
+        ],
+        "overall_vs_locked_pp": -0.22038,
+        "within_vs_locked_pp": -0.22838
+      },
+      "wholegrain_fiber_3": {
+        "overall_vs_history_pp": [
+          -0.0773,
+          -0.34401,
+          0.18941
+        ],
+        "within_vs_history_pp": [
+          -0.02817,
+          -0.13954,
+          0.0832
+        ],
+        "overall_vs_locked_pp": -0.17017,
+        "within_vs_locked_pp": -0.14784
+      },
+      "legume_fiber_3": {
+        "overall_vs_history_pp": [
+          -0.05027,
+          -0.2233,
+          0.12276
+        ],
+        "within_vs_history_pp": [
+          -0.06936,
+          -0.19302,
+          0.05431
+        ],
+        "overall_vs_locked_pp": -0.42087,
+        "within_vs_locked_pp": -0.58824
+      },
+      "plant_sources_3": {
+        "overall_vs_history_pp": [
+          -0.25809,
+          -0.88471,
+          0.36853
+        ],
+        "within_vs_history_pp": [
+          -0.16084,
+          -0.44451,
+          0.12283
+        ],
+        "overall_vs_locked_pp": -2.96416,
+        "within_vs_locked_pp": -1.08311
+      },
+      "total_fiber_5": {
+        "overall_vs_history_pp": [
+          0.20092,
+          -0.17301,
+          0.57484
+        ],
+        "within_vs_history_pp": [
+          -0.03007,
+          -0.16928,
+          0.10913
+        ],
+        "overall_vs_locked_pp": -0.37565,
+        "within_vs_locked_pp": -0.32633
+      },
+      "carbohydrate_3": {
+        "overall_vs_history_pp": [
+          0.0812,
+          -0.12225,
+          0.28465
+        ],
+        "within_vs_history_pp": [
+          0.00131,
+          -0.07282,
+          0.07545
+        ],
+        "overall_vs_locked_pp": -0.16156,
+        "within_vs_locked_pp": -0.27477
+      },
+      "fat_3": {
+        "overall_vs_history_pp": [
+          0.00728,
+          -0.18441,
+          0.19898
+        ],
+        "within_vs_history_pp": [
+          -0.01719,
+          -0.11394,
+          0.07957
+        ],
+        "overall_vs_locked_pp": -0.09979,
+        "within_vs_locked_pp": -0.30604
+      }
+    },
+    "calendar": {
+      "total_fiber_3": {
+        "overall_vs_history_pp": [
+          -0.04447,
+          -1.76246,
+          1.67353
+        ],
+        "within_vs_history_pp": [
+          0.02847,
+          -1.21128,
+          1.26821
+        ],
+        "overall_vs_locked_pp": 0.61174,
+        "within_vs_locked_pp": 0.00164
+      },
+      "wholegrain_fiber_3": {
+        "overall_vs_history_pp": [
+          0.02728,
+          -0.47969,
+          0.53426
+        ],
+        "within_vs_history_pp": [
+          0.00348,
+          -0.32019,
+          0.32716
+        ],
+        "overall_vs_locked_pp": 0.28219,
+        "within_vs_locked_pp": -0.17311
+      },
+      "legume_fiber_3": {
+        "overall_vs_history_pp": [
+          -0.14881,
+          -0.42912,
+          0.1315
+        ],
+        "within_vs_history_pp": [
+          -0.10195,
+          -0.34204,
+          0.13814
+        ],
+        "overall_vs_locked_pp": 0.50686,
+        "within_vs_locked_pp": -0.05614
+      },
+      "plant_sources_3": {
+        "overall_vs_history_pp": [
+          -0.20444,
+          -1.08449,
+          0.6756
+        ],
+        "within_vs_history_pp": [
+          0.02071,
+          -0.52837,
+          0.56979
+        ],
+        "overall_vs_locked_pp": -2.27921,
+        "within_vs_locked_pp": -0.78871
+      },
+      "total_fiber_5": {
+        "overall_vs_history_pp": [
+          -0.1273,
+          -0.78361,
+          0.52901
+        ],
+        "within_vs_history_pp": [
+          -0.13125,
+          -0.37476,
+          0.11227
+        ],
+        "overall_vs_locked_pp": -1.25677,
+        "within_vs_locked_pp": -0.9991
+      },
+      "carbohydrate_3": {
+        "overall_vs_history_pp": [
+          -0.01348,
+          -0.44995,
+          0.42299
+        ],
+        "within_vs_history_pp": [
+          -0.06895,
+          -0.22885,
+          0.09094
+        ],
+        "overall_vs_locked_pp": 1.18658,
+        "within_vs_locked_pp": 0.19744
+      },
+      "fat_3": {
+        "overall_vs_history_pp": [
+          -0.13602,
+          -0.45522,
+          0.18318
+        ],
+        "within_vs_history_pp": [
+          -0.10432,
+          -0.27616,
+          0.06752
+        ],
+        "overall_vs_locked_pp": 1.19304,
+        "within_vs_locked_pp": 0.08999
+      }
+    },
+    "five_day_absolute_history_adjustment_max_mg_dl": {
+      "w20": 4.93485,
+      "calendar": 2.60202
+    }
+  },
+  "retained": "locked_main"
+}

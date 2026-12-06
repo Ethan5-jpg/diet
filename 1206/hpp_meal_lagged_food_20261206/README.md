@@ -38,3 +38,31 @@
 首次评分后核对冻结的预测值，发现 5 日历史饮食和临床修正存在数值外推。相对冻结主模型的绝对修正最大值在 W20 为 1,216.34 mg/dL，在日期留出为 646.78 mg/dL。多数修正远小于这两个值，极端值已经使 5 日分支的 R² 失去解释意义。首轮的预测与汇总留档。
 
 随后给所有分支的保护项投影统一加入岭惩罚，并以训练权重下的尺度设置分母下限。每项修正的绝对值上限设为训练残差均方根的三倍。仍使用相同的饮食窗、家庭分工和原主模型，复跑预测和两批评分。数值改动发生在看到首次留出汇总后，后续结果作为敏感性分析。
+
+## 留出结果
+
+稳定化后的 5 日绝对历史修正上限在 W20 为 4.93 mg/dL，在日期留出为 2.60 mg/dL。两次实验均未在训练时选出达到筛选标准的候选。原菌群主效应预测在 W20 逐行复现。
+
+以下是敏感性分析中加入菌群交互的 ΔR²。参照已包含相应饮食窗口、临床纤维或宏量营养响应及原模型的静态菌群主效应。单位为 R² 百分点。
+
+| 暴露 | W20 整体，95% 同时区间 | 日期留出整体，95% 同时区间 |
+| --- | ---: | ---: |
+| 3 日总纤维 | −0.098 [−0.868, +0.672] | −0.044 [−1.762, +1.674] |
+| 3 日明确全麦纤维 | −0.077 [−0.344, +0.189] | +0.027 [−0.480, +0.534] |
+| 3 日豆类纤维 | −0.050 [−0.223, +0.123] | −0.149 [−0.429, +0.132] |
+| 3 日六来源联合 | −0.258 [−0.885, +0.369] | −0.204 [−1.084, +0.676] |
+| 5 日总纤维 | +0.201 [−0.173, +0.575] | −0.127 [−0.784, +0.529] |
+| 3 日碳水供能比 | +0.081 [−0.122, +0.285] | −0.013 [−0.450, +0.423] |
+| 3 日脂肪供能比 | +0.007 [−0.184, +0.199] | −0.136 [−0.455, +0.183] |
+
+所有个人内比较的同时区间也跨零。5 日总纤维在 W20 的整体点估计为正，个人内 −0.030 个百分点，且相对冻结主模型整体下降 −0.376 个百分点。日期留出仅 65 个家庭通过 5 日窗口，整体点估计反向。3 日碳水供能比在 W20 整体小幅偏正，个人内接近零，也未在日期留出复现。保留原模型。
+
+## 复跑与保存
+
+Pheno 的 `1206/hpp_meal_lagged_food_20261206/` 保存食物类别聚合 `source_aggregate.json`、初次评分 `validation_aggregate.json` 和稳定性复跑 `stable_aggregate.json`。[summary.json](summary.json) 与这三份结果核对。原始记录、逐日窗口特征和预测只写入 Pheno 私有运行目录。首次冻结使用 GitHub 提交 `b99e876` 中的拟合脚本。
+
+```bash
+python -B prepare_sources.py prepare --dataset "$dataset" --project "$project" --cache "$cache" --features "$features" --validated "$context" --discovery-context "$diary" --work "$private_lags" --output source_aggregate.json
+python -B fit_lag.py --project "$project" --cache "$cache" --features "$features" --validated "$context" --discovery-context "$diary" --lagged "$private_lags" --prior-micro "$retained_microbiome" --work "$private_fit"
+python -B score_lag.py --dataset "$dataset" --cache "$cache" --features "$features" --work "$private_fit" --output stable_aggregate.json
+```
