@@ -234,7 +234,7 @@ def score(args):
     for key, use in (("both_samples_before_cgm",p.both_before_cgm.to_numpy(bool)),
                      ("libre_pro_iq",held.device.eq("abbott_freestyle_libre_pro_iq").fillna(False).to_numpy(bool))):
         n = int(held.loc[use,FAMILY].nunique())
-        result[key] = (summarize(held.loc[use],y[use],predictors,draws=2000) if n >= 100
+        result[key] = (summarize(held.loc[use],y[use],predictors[use],draws=2000) if n >= 100
                        else dict(people=int(held.loc[use,PID].nunique()),families=n,meals=int(use.sum()),too_small=True))
     verdict = all(overall[scope]["changes"][PRIMARY]["simultaneous95_pp"][0] > 0
                   for scope in ("meal_level","within_person"))
