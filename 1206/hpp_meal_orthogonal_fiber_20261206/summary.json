@@ -1,0 +1,293 @@
+{
+  "interval_keys": [
+    "point",
+    "simultaneous_95_lower",
+    "simultaneous_95_upper"
+  ],
+  "fit": {
+    "screen": {
+      "compact_ridge": {
+        "shrinkage": 1,
+        "min_mean_gain_pp": 0.003332,
+        "positive_windows": 2
+      },
+      "all_species_ridge": {
+        "shrinkage": 1,
+        "min_mean_gain_pp": -0.000628,
+        "positive_windows": 1
+      },
+      "nonlinear_kernel": {
+        "shrinkage": 1,
+        "min_mean_gain_pp": 0.006652,
+        "positive_windows": 2
+      },
+      "extra_trees": {
+        "shrinkage": 1,
+        "min_mean_gain_pp": 0.009853,
+        "positive_windows": 3
+      },
+      "nonlinear_dose": {
+        "shrinkage": 0.5,
+        "min_mean_gain_pp": 0.000124,
+        "positive_windows": 1
+      },
+      "direct_within_ridge": {
+        "shrinkage": 1,
+        "min_mean_gain_pp": 0.005298,
+        "positive_windows": 2
+      },
+      "ensemble": {
+        "shrinkage": 1,
+        "min_mean_gain_pp": 0.010638,
+        "positive_windows": 2
+      }
+    },
+    "training": {
+      "people": 2788,
+      "families": 2535,
+      "meals": 57158
+    },
+    "residual_dose_ratio": 0.7346384997486076,
+    "selected": null
+  },
+  "full": {
+    "people": 1616,
+    "families": 1485,
+    "meals": 32353,
+    "main_r2": {
+      "overall": 0.3563273,
+      "within": 0.42944423
+    },
+    "retained": "both_site_main",
+    "selected_model_validated": false,
+    "deltas_pp": {
+      "host_fiber_vs_both_site_main": {
+        "overall": [
+          0.009566,
+          -0.008692,
+          0.027823
+        ],
+        "within": [
+          -0.002936,
+          -0.017698,
+          0.011827
+        ]
+      },
+      "old_linear_interaction_vs_both_site_main": {
+        "overall": [
+          0.00904,
+          -0.051568,
+          0.069648
+        ],
+        "within": [
+          -0.020567,
+          -0.066234,
+          0.025099
+        ]
+      },
+      "compact_ridge_vs_both_site_main": {
+        "overall": [
+          -0.023215,
+          -0.072181,
+          0.025752
+        ],
+        "within": [
+          -0.022887,
+          -0.064764,
+          0.01899
+        ]
+      },
+      "compact_ridge_vs_host_fiber": {
+        "overall": [
+          -0.032781,
+          -0.079313,
+          0.013752
+        ],
+        "within": [
+          -0.019951,
+          -0.059739,
+          0.019836
+        ]
+      },
+      "all_species_ridge_vs_both_site_main": {
+        "overall": [
+          0.005002,
+          -0.019536,
+          0.02954
+        ],
+        "within": [
+          -0.005274,
+          -0.02504,
+          0.014492
+        ]
+      },
+      "all_species_ridge_vs_host_fiber": {
+        "overall": [
+          -0.004564,
+          -0.021992,
+          0.012865
+        ],
+        "within": [
+          -0.002338,
+          -0.016599,
+          0.011922
+        ]
+      },
+      "nonlinear_kernel_vs_both_site_main": {
+        "overall": [
+          -0.004689,
+          -0.035921,
+          0.026544
+        ],
+        "within": [
+          -0.010239,
+          -0.036107,
+          0.015629
+        ]
+      },
+      "nonlinear_kernel_vs_host_fiber": {
+        "overall": [
+          -0.014254,
+          -0.040945,
+          0.012436
+        ],
+        "within": [
+          -0.007303,
+          -0.029457,
+          0.01485
+        ]
+      },
+      "extra_trees_vs_both_site_main": {
+        "overall": [
+          -0.010971,
+          -0.046438,
+          0.024496
+        ],
+        "within": [
+          -0.012663,
+          -0.044171,
+          0.018845
+        ]
+      },
+      "extra_trees_vs_host_fiber": {
+        "overall": [
+          -0.020537,
+          -0.053582,
+          0.012509
+        ],
+        "within": [
+          -0.009727,
+          -0.037725,
+          0.018271
+        ]
+      },
+      "nonlinear_dose_vs_both_site_main": {
+        "overall": [
+          -0.007047,
+          -0.039591,
+          0.025497
+        ],
+        "within": [
+          -0.012948,
+          -0.041186,
+          0.01529
+        ]
+      },
+      "nonlinear_dose_vs_host_fiber": {
+        "overall": [
+          -0.016613,
+          -0.044694,
+          0.011468
+        ],
+        "within": [
+          -0.010012,
+          -0.034478,
+          0.014454
+        ]
+      },
+      "direct_within_ridge_vs_both_site_main": {
+        "overall": [
+          -0.01266,
+          -0.05494,
+          0.02962
+        ],
+        "within": [
+          -0.015539,
+          -0.051042,
+          0.019964
+        ]
+      },
+      "direct_within_ridge_vs_host_fiber": {
+        "overall": [
+          -0.022226,
+          -0.061551,
+          0.0171
+        ],
+        "within": [
+          -0.012603,
+          -0.045624,
+          0.020417
+        ]
+      },
+      "ensemble_vs_both_site_main": {
+        "overall": [
+          -0.011291,
+          -0.04872,
+          0.026139
+        ],
+        "within": [
+          -0.013767,
+          -0.045978,
+          0.018444
+        ]
+      },
+      "ensemble_vs_host_fiber": {
+        "overall": [
+          -0.020856,
+          -0.055138,
+          0.013425
+        ],
+        "within": [
+          -0.010831,
+          -0.040084,
+          0.018422
+        ]
+      }
+    }
+  },
+  "matched": {
+    "fit_families": 1363,
+    "fit_pairs": 2600,
+    "test_people": 830,
+    "test_families": 793,
+    "test_pairs": 1438,
+    "dose_median_gap": 11.90837,
+    "deltas_pp": {
+      "host_fiber_vs_both_site_main": [
+        -0.237678,
+        -0.72302,
+        0.247664
+      ],
+      "matched_compact_vs_both_site_main": [
+        -0.354989,
+        -0.836841,
+        0.126864
+      ],
+      "matched_compact_vs_host_fiber": [
+        -0.117311,
+        -0.224485,
+        -0.010136
+      ],
+      "matched_kernel_vs_both_site_main": [
+        -0.296886,
+        -0.779362,
+        0.18559
+      ],
+      "matched_kernel_vs_host_fiber": [
+        -0.059208,
+        -0.153306,
+        0.034889
+      ]
+    }
+  }
+}
