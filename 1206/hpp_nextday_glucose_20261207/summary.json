@@ -1,0 +1,467 @@
+{
+  "selection": null,
+  "pass_modifier": false,
+  "replicated_static_gain": {
+    "prior_static_score": false,
+    "additional_static_profiles": false
+  },
+  "day_coverage": {
+    "calendar": {
+      "people": 231,
+      "families": 225,
+      "days": 842
+    },
+    "early": {
+      "people": 1266,
+      "families": 1202,
+      "days": 6060
+    },
+    "w20": {
+      "people": 640,
+      "families": 612,
+      "days": 3009
+    }
+  },
+  "median_upf_bounds_width_pp": {
+    "calendar": 8.340475865562688,
+    "early": 6.954232318190883,
+    "w20": 7.725720105792958
+  },
+  "development": {
+    "fiber": {
+      "scale": 0.5,
+      "min_mean_pp": -1.547515,
+      "windows_positive": 1
+    },
+    "carbohydrate": {
+      "scale": 1,
+      "min_mean_pp": 0.437925,
+      "windows_positive": 1
+    },
+    "upf_lower": {
+      "scale": 0.25,
+      "min_mean_pp": -0.7488,
+      "windows_positive": 0
+    },
+    "upf_upper": {
+      "scale": 0.25,
+      "min_mean_pp": -0.327039,
+      "windows_positive": 0
+    }
+  },
+  "interval_order": [
+    "point",
+    "simultaneous_95_lower",
+    "simultaneous_95_upper"
+  ],
+  "prediction": {
+    "calendar": {
+      "prior_static_score": {
+        "overall_vs_host_pp": [
+          0.223647,
+          -0.347454,
+          0.794748
+        ],
+        "within_vs_host_pp": [
+          0,
+          0,
+          0
+        ],
+        "overall_vs_prior_pp": 0.223647,
+        "within_vs_prior_pp": 0
+      },
+      "additional_static_profiles": {
+        "overall_vs_host_pp": [
+          2.407131,
+          -2.0749,
+          6.889162
+        ],
+        "within_vs_host_pp": [
+          0,
+          0,
+          0
+        ],
+        "overall_vs_prior_pp": 2.407131,
+        "within_vs_prior_pp": 0
+      },
+      "fiber": {
+        "overall_vs_host_pp": [
+          -0.010541,
+          -1.325541,
+          1.304459
+        ],
+        "within_vs_host_pp": [
+          0.167062,
+          -1.201339,
+          1.535462
+        ],
+        "overall_vs_prior_pp": -0.587761,
+        "within_vs_prior_pp": 0.514237
+      },
+      "carbohydrate": {
+        "overall_vs_host_pp": [
+          -0.291736,
+          -2.719303,
+          2.135831
+        ],
+        "within_vs_host_pp": [
+          1.189308,
+          -0.996142,
+          3.374758
+        ],
+        "overall_vs_prior_pp": 0.613064,
+        "within_vs_prior_pp": 2.056704
+      },
+      "upf_lower": {
+        "overall_vs_host_pp": [
+          0.181012,
+          -0.270061,
+          0.632086
+        ],
+        "within_vs_host_pp": [
+          0.088193,
+          -0.364144,
+          0.54053
+        ],
+        "overall_vs_prior_pp": 0.300052,
+        "within_vs_prior_pp": 0.449349
+      },
+      "upf_upper": {
+        "overall_vs_host_pp": [
+          0.062732,
+          -0.417792,
+          0.543256
+        ],
+        "within_vs_host_pp": [
+          -0.195225,
+          -0.748548,
+          0.358098
+        ],
+        "overall_vs_prior_pp": 0.753164,
+        "within_vs_prior_pp": -0.101829
+      }
+    },
+    "w20": {
+      "prior_static_score": {
+        "overall_vs_host_pp": [
+          -0.083611,
+          -0.248955,
+          0.081734
+        ],
+        "within_vs_host_pp": [
+          0,
+          0,
+          0
+        ],
+        "overall_vs_prior_pp": -0.083611,
+        "within_vs_prior_pp": 0
+      },
+      "additional_static_profiles": {
+        "overall_vs_host_pp": [
+          -1.043756,
+          -2.425751,
+          0.338238
+        ],
+        "within_vs_host_pp": [
+          0,
+          0,
+          0
+        ],
+        "overall_vs_prior_pp": -1.043756,
+        "within_vs_prior_pp": 0
+      },
+      "fiber": {
+        "overall_vs_host_pp": [
+          -0.676163,
+          -1.422317,
+          0.069992
+        ],
+        "within_vs_host_pp": [
+          -0.328276,
+          -1.054431,
+          0.397879
+        ],
+        "overall_vs_prior_pp": -0.577033,
+        "within_vs_prior_pp": -1.224076
+      },
+      "carbohydrate": {
+        "overall_vs_host_pp": [
+          -0.447201,
+          -1.618848,
+          0.724446
+        ],
+        "within_vs_host_pp": [
+          -0.429856,
+          -1.422671,
+          0.562958
+        ],
+        "overall_vs_prior_pp": -0.294048,
+        "within_vs_prior_pp": 0.743247
+      },
+      "upf_lower": {
+        "overall_vs_host_pp": [
+          -0.02805,
+          -0.247996,
+          0.191896
+        ],
+        "within_vs_host_pp": [
+          -0.004312,
+          -0.248482,
+          0.239859
+        ],
+        "overall_vs_prior_pp": -0.691048,
+        "within_vs_prior_pp": -0.026377
+      },
+      "upf_upper": {
+        "overall_vs_host_pp": [
+          -0.04715,
+          -0.287674,
+          0.193374
+        ],
+        "within_vs_host_pp": [
+          -0.173468,
+          -0.545265,
+          0.19833
+        ],
+        "overall_vs_prior_pp": -0.84042,
+        "within_vs_prior_pp": -1.125391
+      }
+    }
+  },
+  "within_alignment": {
+    "calendar": {
+      "fiber": [
+        1.16487,
+        -3.26689,
+        5.59664
+      ],
+      "carbohydrate": [
+        2.4124,
+        -0.9593,
+        5.78411
+      ],
+      "upf_lower": [
+        2.51652,
+        -6.78663,
+        11.81967
+      ],
+      "upf_upper": [
+        -2.61255,
+        -10.81385,
+        5.58875
+      ]
+    },
+    "w20": {
+      "fiber": [
+        -0.4498,
+        -2.47198,
+        1.57238
+      ],
+      "carbohydrate": [
+        0.05026,
+        -0.923,
+        1.02352
+      ],
+      "upf_lower": [
+        0.42413,
+        -3.62581,
+        4.47406
+      ],
+      "upf_upper": [
+        -1.66758,
+        -6.3229,
+        2.98774
+      ]
+    }
+  },
+  "calibration": {
+    "calendar": {
+      "all": [
+        225,
+        15.15554,
+        -1.12958,
+        0.10331,
+        -0.07055
+      ],
+      "abbott_freestyle_libre_pro_iq": [
+        225,
+        15.15554,
+        -1.12958,
+        0.10331,
+        -0.07055
+      ]
+    },
+    "w20": {
+      "all": [
+        612,
+        1.93843,
+        0.06425,
+        0.0905,
+        -0.01058
+      ],
+      "abbott_freestyle_libre_pro": [
+        484,
+        -1.06071,
+        0.13867,
+        0.14934,
+        0.00016
+      ],
+      "abbott_freestyle_libre_pro_iq": [
+        130,
+        13.59156,
+        -1.40078,
+        0.07081,
+        -0.05421
+      ]
+    }
+  },
+  "calibration_fields": [
+    "families",
+    "mean_residual_mg_dl",
+    "r2",
+    "mean_centered_r2",
+    "within_r2"
+  ],
+  "same_sensor": {
+    "coverage": {
+      "calendar": {
+        "people": 116,
+        "families": 113,
+        "pairs": 297
+      },
+      "early": {
+        "people": 823,
+        "families": 793,
+        "pairs": 2401
+      },
+      "w20": {
+        "people": 403,
+        "families": 394,
+        "pairs": 1180
+      }
+    },
+    "descriptive_sensitivity": true,
+    "calibration_fields": [
+      "mean_change",
+      "mean_prediction_error_change",
+      "mae_change_with_model",
+      "mae_if_glucose_unchanged"
+    ],
+    "calendar": {
+      "calibration": [
+        0.419077,
+        0.388915,
+        3.685671,
+        3.635721
+      ],
+      "prediction": {
+        "fiber": {
+          "overall_vs_host_pp": [
+            -0.253973,
+            -1.210424,
+            0.702479
+          ],
+          "within_vs_host_pp": [
+            -0.08762,
+            -0.580821,
+            0.405581
+          ]
+        },
+        "carbohydrate": {
+          "overall_vs_host_pp": [
+            -0.127021,
+            -0.774433,
+            0.520392
+          ],
+          "within_vs_host_pp": [
+            0.158012,
+            -0.240559,
+            0.556583
+          ]
+        },
+        "upf_lower": {
+          "overall_vs_host_pp": [
+            0.197611,
+            -0.528224,
+            0.923447
+          ],
+          "within_vs_host_pp": [
+            -0.05186,
+            -0.743394,
+            0.639673
+          ]
+        },
+        "upf_upper": {
+          "overall_vs_host_pp": [
+            0.035307,
+            -0.784404,
+            0.855017
+          ],
+          "within_vs_host_pp": [
+            -0.105423,
+            -0.682131,
+            0.471284
+          ]
+        }
+      }
+    },
+    "w20": {
+      "calibration": [
+        0.019671,
+        0.046545,
+        3.509298,
+        3.503284
+      ],
+      "prediction": {
+        "fiber": {
+          "overall_vs_host_pp": [
+            -0.287119,
+            -0.707601,
+            0.133363
+          ],
+          "within_vs_host_pp": [
+            -0.015303,
+            -0.271655,
+            0.241049
+          ]
+        },
+        "carbohydrate": {
+          "overall_vs_host_pp": [
+            -0.397069,
+            -0.780263,
+            -0.013875
+          ],
+          "within_vs_host_pp": [
+            -0.140161,
+            -0.443971,
+            0.163648
+          ]
+        },
+        "upf_lower": {
+          "overall_vs_host_pp": [
+            -0.351076,
+            -0.898807,
+            0.196655
+          ],
+          "within_vs_host_pp": [
+            -0.04363,
+            -0.460088,
+            0.372828
+          ]
+        },
+        "upf_upper": {
+          "overall_vs_host_pp": [
+            -0.242146,
+            -0.654278,
+            0.169986
+          ],
+          "within_vs_host_pp": [
+            -0.08959,
+            -0.400081,
+            0.2209
+          ]
+        }
+      }
+    }
+  }
+}
