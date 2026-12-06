@@ -92,8 +92,13 @@ def partial_fit(d, y, x, protect, train, within_fraction, alpha):
     w = prior.ref.weight(d.loc[train])
     w = np.sqrt(w/w.sum())
     weights = w[:,None]
-    beta = np.linalg.lstsq(protect[train]*weights,x[train]*weights,rcond=1e-10)[0]
-    z = x-protect@beta
+    # Stabilize baseline directions that have weak or nearly collinear support in shorter diary cohorts.
+    ref_scale = np.maximum(np.sqrt(np.sum((protect[train]*weights)**2,axis=0)),.1)
+    ref = protect/ref_scale
+    ref_fit = ref[train]*weights
+    beta = np.linalg.solve(ref_fit.T@ref_fit+.03*np.eye(ref_fit.shape[1]),
+                           ref_fit.T@(x[train]*weights))
+    z = x-ref@beta
     train_z,target = z[train],y[train]
     if within_fraction:
         fit_days = d.loc[train]
@@ -104,10 +109,12 @@ def partial_fit(d, y, x, protect, train, within_fraction, alpha):
     else:
         fit,target = train_z*weights,target*w
     norm2 = np.sum(fit**2,axis=0)
-    scale = np.sqrt(np.where(norm2>1e-12,norm2,1.))
+    scale = np.maximum(np.sqrt(norm2),.1)
     fit /= scale
     coef = np.linalg.solve(fit.T@fit+alpha*np.eye(fit.shape[1]),fit.T@target)
-    return (z/scale)@coef
+    correction = (z/scale)@coef
+    limit = 3*np.linalg.norm(w*y[train])
+    return np.clip(correction,-limit,limit)
 
 
 def filter_days(d,mask,n):
