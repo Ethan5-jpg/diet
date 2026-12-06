@@ -16,6 +16,7 @@ from fit_fiber import FAMILY, MAIN, PID, Y, main_effect, prior
 HOST = fiber.HOST
 TESTS = ("matched_compact","matched_kernel")
 NAMES = (MAIN,HOST)+TESTS
+MEAL_BUILD_SHA = "1d3850d38ef2aabd01b36c876fc7e7d2bf5cd79eec3cdf1a370ef6a4cb0ddd97"
 
 
 def matched(d):
@@ -103,13 +104,32 @@ def fit_matched(d, train, people, matrices, taxa, project, earlier, later):
     return base,result
 
 
+def verify_discovery_trace(d, train, cache):
+    builder = HERE.parent/"hpp_meal_partition_20261206/prepare_meals.py"
+    if prior.digest(builder)!=MEAL_BUILD_SHA:
+        raise ValueError("Original single-connection enrollment code changed")
+    # The signed discovery cache records the trace window without storing the connection ID.
+    cols = [PID,"day","trace_start_day","trace_end_day"]
+    rows = pd.read_parquet(cache,columns=cols).iloc[d.loc[train,"meal_row"].astype(int)]
+    pd.testing.assert_frame_equal(rows[[PID,"day"]].reset_index(drop=True),
+                                  d.loc[train,[PID,"day"]].reset_index(drop=True))
+    complete = rows[["trace_start_day","trace_end_day"]].notna().all(axis=1)
+    inside = rows.day.ge(rows.trace_start_day)&rows.day.le(rows.trace_end_day)
+    if (not (complete&inside).all()
+            or rows[[PID,"trace_start_day","trace_end_day"]].drop_duplicates().duplicated(PID).any()):
+        raise ValueError("Single discovery trace cannot be verified")
+    d.loc[train,"connection_id"] = "verified_discovery_trace"
+
+
 def freeze(args):
     d,train,held,_,receipt = prior.inputs(args)
+    verify_discovery_trace(d,train,args.cache)
     people = main_effect.get_people(d)
     matrices,taxa,_,_ = prior.verify_and_load(args.project,people,prior.digest)
     fit_pairs,test_pairs = matched(d.loc[train]),matched(d.loc[~train])
     fit_count = int(d.iloc[fit_pairs[:,1]][FAMILY].nunique())
     score_count = int(d.iloc[test_pairs[:,1]][FAMILY].nunique())
+    print("MATCHED_SUPPORT",fit_count,len(fit_pairs),score_count,len(test_pairs),flush=True)
     if min(fit_count,score_count)<200:
         raise ValueError("Matched endpoint has fewer than 200 eligible households per role")
     base,results = fit_matched(d,train,people,matrices,taxa,args.project,fit_pairs,test_pairs)
