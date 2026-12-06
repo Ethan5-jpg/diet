@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 PREVIOUS = HERE.parent/"hpp_meal_microbiome_reserved_20261206"
 sys.path.insert(0, str(PREVIOUS))
 import test_modification as prior
-from microbial_inputs import NPC, SITES, timing, verify_and_load
+from microbial_inputs import FOUR, NPC, SITES, pc_scores, timing, verify_and_load
 
 BASE, MAIN, PID, FAMILY, Y = prior.BASE, prior.MAIN, prior.PID, prior.FAMILY, prior.Y
 CANDIDATES = ("clr_ridge", "clr_site_kernel", "clr_reliability", "pc_plus_clr")
@@ -46,18 +46,24 @@ def substrate(project, people, person_train, matrices, taxa):
     from preprocessing_v1_20261030 import MicrobiomeCLR
 
     fit_ids = people.loc[person_train, PID].tolist()
-    linear, nonlinear, sizes = [], [], {}
+    linear, nonlinear, pcs, sizes = [], [], [], {}
+    both_supported = np.ones(len(people), dtype=bool)
     for j, site in enumerate(SITES):
         clf = MicrobiomeCLR().fit(matrices[site][person_train], taxa[site], fit_ids, site=site)
         transformed = clf.transform(matrices[site], taxa[site], site=site)
-        if not transformed["supported"].all():
-            raise ValueError(f"{site} rows lost support under training-only CLR")
+        supported = transformed["supported"]
+        both_supported &= supported
         z = transformed["values"]
+        if z.shape[1] < NPC:
+            raise ValueError(f"{site} retained fewer than five informative axes")
         sizes[site] = z.shape[1]
-        z = z/np.sqrt(z.shape[1])
+        scores = np.zeros((len(z), NPC))
+        scores[supported] = pc_scores(z[supported], person_train[supported])
+        pcs.append(scores)
+        z = np.where(supported[:, None], z/np.sqrt(z.shape[1]), 0.)
         linear.append(z)
         rng = np.random.default_rng(46022+j)
-        sample = z[person_train]
+        sample = z[person_train & supported]
         pair = rng.integers(len(sample), size=(4096, 2))
         distance = np.linalg.norm(sample[pair[:, 0]]-sample[pair[:, 1]], axis=1)
         width = np.median(distance)
@@ -66,7 +72,18 @@ def substrate(project, people, person_train, matrices, taxa):
         omega = rng.normal(size=(z.shape[1], 256))/width
         phase = rng.uniform(0, 2*np.pi, 256)
         nonlinear.append(np.sqrt(2/256)*np.cos(z@omega+phase))
-    return np.column_stack(linear)/np.sqrt(2), np.column_stack(nonlinear)/np.sqrt(2), sizes
+    four_raw = historical_four(matrices["gut"], taxa["gut"])
+    four = (four_raw-four_raw[person_train].mean(axis=0))/four_raw[person_train].std(axis=0)
+    return (np.column_stack(linear)/np.sqrt(2), np.column_stack(nonlinear)/np.sqrt(2),
+            np.column_stack(pcs+[four]), both_supported, sizes)
+
+
+def historical_four(full, taxa):
+    leaf = [name.rsplit("|", 1)[-1].removeprefix("s__") for name in taxa]
+    if any(leaf.count(name) != 1 for name in FOUR):
+        raise ValueError("The historical taxa do not map uniquely to W13")
+    logs = np.log(full/full.sum(axis=1, keepdims=True)+1e-6)
+    return logs[:, [leaf.index(name) for name in FOUR]]-logs.mean(axis=1, keepdims=True)
 
 
 def ridge(z, protected, residual, train, weights, alphas):
@@ -96,11 +113,11 @@ def fit(d, training, people, matrices, taxa, project, alphas):
     residual = train_sum/np.maximum(train_count, 1)
     host = static[selector]
     np.testing.assert_allclose(host[row_person], static, atol=1e-10, rtol=0)
-    encoded, _ = prior.encoders(project, people, person_train, matrices, taxa)
-    pcs = np.column_stack([encoded[key] for key in ("oral", "gut", "four_gut")])
-    pc_main = prior.original.correction(residual, pcs, host, person_train,
-                                        np.ones(len(people))/np.sqrt(person_train.sum()))
-    linear, nonlinear, sizes = substrate(project, people, person_train, matrices, taxa)
+    linear, nonlinear, pcs, supported, sizes = substrate(project, people, person_train, matrices, taxa)
+    micro_train = person_train & supported
+    pc_main = prior.original.correction(residual, pcs, host, micro_train,
+                                        np.ones(len(people))/np.sqrt(micro_train.sum()))
+    pc_main[~supported] = 0
     equal = np.ones(len(people))
     # Shrink the contribution of noisy individual means in fitting only.
     reliability = train_count/(train_count+12)
@@ -113,9 +130,10 @@ def fit(d, training, people, matrices, taxa, project, alphas):
     )
     predictions = {BASE: context, MAIN: context+pc_main[row_person]}
     for name, (z, protected, target, weights, anchor) in zip(CANDIDATES, terms):
-        person_delta = anchor+ridge(z, protected, target, person_train, weights, alphas[name])
+        person_delta = anchor+ridge(z, protected, target, micro_train, weights, alphas[name])
+        person_delta[~supported] = 0
         predictions[name] = context[:, None]+person_delta[row_person]
-    return predictions, sizes
+    return predictions, sizes, supported[row_person]
 
 
 def get_people(d):
@@ -134,7 +152,7 @@ def develop(d, matrices, taxa, project):
         test = d[FAMILY].isin(spans.index[(spans["min"] >= left) & (spans["max"] < right)]).to_numpy(bool)
         if not train.any() or not test.any() or d.loc[train,"day"].max() >= d.loc[test,"day"].min():
             raise ValueError("Early validation windows must be forward in time and family disjoint")
-        p, _ = fit(d, train, people, matrices, taxa, project, dict.fromkeys(CANDIDATES, ALPHAS))
+        p, _, support = fit(d, train, people, matrices, taxa, project, dict.fromkeys(CANDIDATES, ALPHAS))
         y = d.loc[test,Y].to_numpy(float)
         w = prior.ref.weight(d.loc[test])
         w /= w.sum()
@@ -147,7 +165,9 @@ def develop(d, matrices, taxa, project):
             values[name] = (100*(orig_sse-w@((err-w@err)**2))/denom).tolist()
         windows.append(dict(first_day=str(left.date()), end_before=str(right.date()),
                             people=int(d.loc[test,PID].nunique()), families=int(d.loc[test,FAMILY].nunique()),
-                            meals=int(test.sum()), centered_gain_vs_pc_pp=values))
+                            meals=int(test.sum()),
+                            unsupported_people=int(d.loc[test & ~support,PID].nunique()),
+                            centered_gain_vs_pc_pp=values))
         print("MICROBIAL_MAIN_WINDOW", str(left.date()), int(test.sum()), flush=True)
 
     selected_alpha, screen = {}, {}
@@ -170,7 +190,9 @@ def freeze(args):
     matrices, taxa, registry, sources = verify_and_load(args.project, people, prior.digest)
     discovery = {site: matrix[:d.loc[train,PID].nunique()] for site,matrix in matrices.items()}
     selected, alphas, screen, windows = develop(d.loc[train].copy(), discovery, taxa, args.project)
-    p, sizes = fit(d, train, people, matrices, taxa, args.project, alphas)
+    p, sizes, supported = fit(d, train, people, matrices, taxa, args.project, alphas)
+    if not supported.all():
+        raise ValueError("Joint CLR support changed in the final W20 fit")
     np.testing.assert_allclose(p[BASE][~train], frozen["combined"], atol=1e-8, rtol=0)
     old_file = args.prior_micro/"predictions_TRE_ONLY.parquet"
     if prior.digest(old_file) != PRIOR_PREDICTION_SHA:
