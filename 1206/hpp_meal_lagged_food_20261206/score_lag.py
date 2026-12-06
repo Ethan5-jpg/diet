@@ -38,7 +38,7 @@ def w20_outcomes(dataset, features, forecast, workers):
 
 
 def calendar_outcomes(cache, index):
-    keys = pd.read_parquet(index).drop(columns="meal_row").reset_index(drop=True)
+    keys = pd.read_parquet(index,columns=KEYS).reset_index(drop=True)
     ids = keys[PID].unique().tolist()
     raw = pd.read_parquet(cache,columns=KEYS+[Y],filters=[(PID,"in",ids)])
     pd.testing.assert_frame_equal(raw[KEYS].reset_index(drop=True),keys)
