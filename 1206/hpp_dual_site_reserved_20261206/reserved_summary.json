@@ -1,0 +1,182 @@
+{
+  "full_pheno_aggregate_sha256": "9c39d721da3ff4059939e9804e9c00a71262443117e04da4b6c26b30d78c35ad",
+  "data_lock": {
+    "reserved_people": 1878,
+    "reserved_families": 1710,
+    "dual_site": 1878,
+    "predicted_people": 1306,
+    "predicted_families": 1219,
+    "predicted_gate6_people": 856,
+    "discovery_replay_people": 3029,
+    "discovery_replay_families": 2782
+  },
+  "overall_baseline_mean_residual_mgdL": -0.1769932,
+  "bootstrap_draws": 4000,
+  "groups": {
+    "overall": {
+      "people": 1306,
+      "families": 1219,
+      "r2": {
+        "main": 0.1329175,
+        "old_reliability": 0.1328819,
+        "gut_gate6": 0.1329638,
+        "oral": 0.1314109,
+        "gut_gate6_plus_oral": 0.1314221
+      },
+      "contrasts": {
+        "old_reliability_vs_main": {
+          "pp": -0.0035671,
+          "ci95_pp": [
+            -0.1393731,
+            0.1305462
+          ]
+        },
+        "gut_gate6_vs_main": {
+          "pp": 0.0046239,
+          "ci95_pp": [
+            -0.1297783,
+            0.1361673
+          ]
+        },
+        "gut_gate6_vs_old_reliability": {
+          "pp": 0.008191,
+          "ci95_pp": [
+            -0.0250954,
+            0.0405345
+          ]
+        },
+        "oral_vs_main": {
+          "pp": -0.15066,
+          "ci95_pp": [
+            -0.3322774,
+            0.0252642
+          ]
+        },
+        "gut_gate6_plus_oral_vs_main": {
+          "pp": -0.1495473,
+          "ci95_pp": [
+            -0.383289,
+            0.0796773
+          ]
+        },
+        "gut_gate6_plus_oral_vs_gut_gate6": {
+          "pp": -0.1541712,
+          "ci95_pp": [
+            -0.3361795,
+            0.0224206
+          ]
+        }
+      }
+    },
+    "3_to_5": {
+      "people": 450,
+      "families": 443,
+      "r2": {
+        "main": 0.1207159,
+        "old_reliability": 0.1208958,
+        "gut_gate6": 0.1208958,
+        "oral": 0.1191959,
+        "gut_gate6_plus_oral": 0.1193254
+      },
+      "contrasts": {
+        "old_reliability_vs_main": {
+          "pp": 0.0179919,
+          "ci95_pp": [
+            -0.1977245,
+            0.2423619
+          ]
+        },
+        "gut_gate6_vs_main": {
+          "pp": 0.0179919,
+          "ci95_pp": [
+            -0.1977245,
+            0.2423619
+          ]
+        },
+        "gut_gate6_vs_old_reliability": {
+          "pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "oral_vs_main": {
+          "pp": -0.1519988,
+          "ci95_pp": [
+            -0.4398271,
+            0.1271261
+          ]
+        },
+        "gut_gate6_plus_oral_vs_main": {
+          "pp": -0.1390471,
+          "ci95_pp": [
+            -0.4893311,
+            0.2288381
+          ]
+        },
+        "gut_gate6_plus_oral_vs_gut_gate6": {
+          "pp": -0.1570389,
+          "ci95_pp": [
+            -0.4426329,
+            0.1214581
+          ]
+        }
+      }
+    },
+    "6_or_more": {
+      "people": 856,
+      "families": 814,
+      "r2": {
+        "main": 0.1252873,
+        "old_reliability": 0.1251341,
+        "gut_gate6": 0.1252618,
+        "oral": 0.1237632,
+        "gut_gate6_plus_oral": 0.1237103
+      },
+      "contrasts": {
+        "old_reliability_vs_main": {
+          "pp": -0.0153256,
+          "ci95_pp": [
+            -0.199348,
+            0.1617572
+          ]
+        },
+        "gut_gate6_vs_main": {
+          "pp": -0.0025548,
+          "ci95_pp": [
+            -0.1837393,
+            0.1777948
+          ]
+        },
+        "gut_gate6_vs_old_reliability": {
+          "pp": 0.0127708,
+          "ci95_pp": [
+            -0.0359113,
+            0.062298
+          ]
+        },
+        "oral_vs_main": {
+          "pp": -0.1524097,
+          "ci95_pp": [
+            -0.3843513,
+            0.0815396
+          ]
+        },
+        "gut_gate6_plus_oral_vs_main": {
+          "pp": -0.1577037,
+          "ci95_pp": [
+            -0.4710307,
+            0.1452335
+          ]
+        },
+        "gut_gate6_plus_oral_vs_gut_gate6": {
+          "pp": -0.1551489,
+          "ci95_pp": [
+            -0.3880294,
+            0.0819623
+          ]
+        }
+      }
+    }
+  }
+}
