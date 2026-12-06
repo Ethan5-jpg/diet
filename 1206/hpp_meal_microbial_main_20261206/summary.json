@@ -1,0 +1,153 @@
+{
+  "frozen_prediction_sha256": "2f03aafd3c432707ba835f8a17397eb7e594da77777828481a45cfcd79e9c5fb",
+  "discovery": {
+    "people": 2788,
+    "families": 2535,
+    "meals": 57158
+  },
+  "w20": {
+    "people": 1616,
+    "families": 1485,
+    "meals": 32353
+  },
+  "baseline_r2": 0.35378384,
+  "centered_baseline_r2": 0.35458301,
+  "prespecified_selected": "clr_reliability",
+  "retained": "both_site_main",
+  "selected_model_improved": false,
+  "w20_sample_dates": {
+    "known_dates_both": 1616,
+    "oral_before_cgm_people": 0,
+    "gut_before_cgm_people": 16,
+    "both_before_cgm_people": 0
+  },
+  "comparison_value_order": [
+    "point",
+    "simultaneous_95_lower",
+    "simultaneous_95_upper"
+  ],
+  "models": {
+    "both_site_main": {
+      "r2": 0.3563273,
+      "centered_r2": 0.35697321,
+      "vs_context_pp": [
+        0.254346,
+        0.027836,
+        0.480855
+      ],
+      "centered_vs_context_pp": [
+        0.239021,
+        0.013667,
+        0.464375
+      ]
+    },
+    "clr_ridge": {
+      "r2": 0.35639138,
+      "centered_r2": 0.35720096,
+      "vs_context_pp": [
+        0.260754,
+        0.042474,
+        0.479033
+      ],
+      "centered_vs_context_pp": [
+        0.261795,
+        0.043806,
+        0.479785
+      ],
+      "vs_prior_pp": [
+        0.006408,
+        -0.172357,
+        0.185173
+      ],
+      "centered_vs_prior_pp": [
+        0.022775,
+        -0.155233,
+        0.200782
+      ],
+      "development_mean_centered_vs_prior_pp": 0.262857,
+      "development_positive_windows": 3,
+      "alpha": 0.01
+    },
+    "clr_site_kernel": {
+      "r2": 0.35638847,
+      "centered_r2": 0.35719346,
+      "vs_context_pp": [
+        0.260463,
+        0.086364,
+        0.434561
+      ],
+      "centered_vs_context_pp": [
+        0.261046,
+        0.086949,
+        0.435143
+      ],
+      "vs_prior_pp": [
+        0.006117,
+        -0.155382,
+        0.167616
+      ],
+      "centered_vs_prior_pp": [
+        0.022025,
+        -0.138396,
+        0.182446
+      ],
+      "development_mean_centered_vs_prior_pp": 0.235993,
+      "development_positive_windows": 3,
+      "alpha": 0.01
+    },
+    "clr_reliability": {
+      "r2": 0.35621651,
+      "centered_r2": 0.35705491,
+      "vs_context_pp": [
+        0.243266,
+        0.024691,
+        0.461841
+      ],
+      "centered_vs_context_pp": [
+        0.24719,
+        0.028908,
+        0.465472
+      ],
+      "vs_prior_pp": [
+        -0.01108,
+        -0.190324,
+        0.168165
+      ],
+      "centered_vs_prior_pp": [
+        0.00817,
+        -0.1701,
+        0.186439
+      ],
+      "development_mean_centered_vs_prior_pp": 0.27258,
+      "development_positive_windows": 3,
+      "alpha": 0.01
+    },
+    "pc_plus_clr": {
+      "r2": 0.35664323,
+      "centered_r2": 0.35741079,
+      "vs_context_pp": [
+        0.285939,
+        0.014277,
+        0.5576
+      ],
+      "centered_vs_context_pp": [
+        0.282779,
+        0.011754,
+        0.553804
+      ],
+      "vs_prior_pp": [
+        0.031593,
+        -0.126423,
+        0.189609
+      ],
+      "centered_vs_prior_pp": [
+        0.043758,
+        -0.113662,
+        0.201178
+      ],
+      "development_mean_centered_vs_prior_pp": 0.20058,
+      "development_positive_windows": 3,
+      "alpha": 0.01
+    }
+  }
+}
