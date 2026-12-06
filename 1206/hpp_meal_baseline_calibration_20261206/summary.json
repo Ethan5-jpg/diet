@@ -1,0 +1,89 @@
+{
+  "source_sha256": {
+    "premeal_shift_aggregate.json": "f03ea27c525b7b3fdec66880f19c4841a97a74981876d665cd4b9e2f784c8f3b",
+    "calibration_aggregate.json": "6cc72b7d888e1b9402089db4ed8865c1dbcfa5da8d84948b92d579075047d083"
+  },
+  "held_people": 924,
+  "held_families": 861,
+  "held_meals": 16899,
+  "held_personal_history_meal_share": 0.7981537,
+  "premeal_shift": {
+    "all_meals_mgdl": 14.2353807,
+    "all_meals_standardized_by_meal_mgdl": 14.3389745,
+    "same_device_mgdl": 8.1107339,
+    "same_device_standardized_by_meal_mgdl": 8.1271949,
+    "trace_matches_qc_selection": 3712,
+    "same_device_early_people": 290,
+    "same_device_late_people": 924
+  },
+  "primary": "prior_meal_reference",
+  "results": {
+    "original": {
+      "baseline_r2": 0.0663075,
+      "baseline_bias_mgdl": 7.8187805,
+      "stool_main_pp": [
+        0.2407189,
+        0.1015302,
+        0.3815854
+      ],
+      "fiber_interaction_pp": [
+        0.014198,
+        -0.0293121,
+        0.0559366
+      ],
+      "fiber_within_person_pp": [
+        -0.0069449,
+        -0.0327422,
+        0.0183793
+      ]
+    },
+    "prior_meal_reference": {
+      "baseline_r2": 0.2923203,
+      "baseline_bias_mgdl": 0.6452076,
+      "stool_main_pp": [
+        -0.0571508,
+        -0.2125548,
+        0.0903946
+      ],
+      "fiber_interaction_pp": [
+        0.0054958,
+        -0.021866,
+        0.0335862
+      ],
+      "fiber_within_person_pp": [
+        0.0004699,
+        -0.0206428,
+        0.0231599
+      ],
+      "baseline_change_pp": [
+        22.6012757,
+        19.382419,
+        25.9104976
+      ]
+    },
+    "omit_absolute": {
+      "baseline_r2": 0.1048318,
+      "baseline_bias_mgdl": 0.440931,
+      "stool_main_pp": [
+        0.0067391,
+        -0.1369732,
+        0.1542072
+      ],
+      "fiber_interaction_pp": [
+        0.0039396,
+        -0.0200209,
+        0.0303772
+      ],
+      "fiber_within_person_pp": [
+        0.0055764,
+        -0.0159266,
+        0.0286681
+      ],
+      "baseline_change_pp": [
+        3.8524291,
+        0.2398034,
+        7.3277617
+      ]
+    }
+  }
+}
