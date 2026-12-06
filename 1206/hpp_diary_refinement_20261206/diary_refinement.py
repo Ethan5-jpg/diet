@@ -50,11 +50,37 @@ def factors(mean_dose, daily_std, n_days, gap, train):
     return [relative(raw,1), relative(pooled,1), relative(pooled,2), relative(repeat,1)]
 
 
-def fit_partition(data, time_windows, gaps, seed, gates=False):
-    names = NAMES + GATED if gates else NAMES
+def baseline_diagnostics(y, pred):
+    centered_y = y - y.mean()
+    error = y - pred
+    bias = error.mean()
+    tss = centered_y @ centered_y
+    return dict(
+        actual_mean=float(y.mean()),
+        predicted_mean=float(pred.mean()),
+        baseline_r2=float(1 - error @ error / tss),
+        r2_after_test_mean_alignment=float(1 - np.sum((error-bias)**2)/tss),
+        squared_error_share_due_to_mean_bias=float(len(y)*bias**2/(error @ error)),
+        pearson=float(np.corrcoef(y,pred)[0,1]),
+    )
+
+
+def fit_partition(data, time_windows, gaps, seed, gates=False, *, plan=None, extra_gates=None,
+                  borrow_by_period=False, main_only=False):
+    extra_gates = {} if extra_gates is None else extra_gates
+    if extra_gates and not gates:
+        raise ValueError("Additional coverage rules require the coverage-gate comparison")
+    names = NAMES + GATED + tuple(extra_gates) if gates else NAMES
+    if borrow_by_period:
+        names += ("gate_recent_half","gate_period_agreement")
     person, raw, taxa, core, unit, estimators, ecological, two, daily, count = data
     basis, fit, clr, pca, phenotype = estimators
-    folds = locked.previous.family_partition(person,seed)
+    if plan is None:
+        folds = locked.previous.family_partition(person,seed)
+        allow_all = np.ones(len(person), dtype=bool)
+        schedule = [(f,tuple(i for i in range(5) if i!=f),allow_all) for f in range(5)]
+    else:
+        folds, schedule = plan
     pid = person.participant_id.to_numpy()
     family = person.split_unit_id.to_numpy()
     dose = person.E1.to_numpy(float)
@@ -64,23 +90,27 @@ def fit_partition(data, time_windows, gaps, seed, gates=False):
     corrections = np.full((len(person),len(names)), np.nan)
     encoder_cache = {}
     eligible_before_microbiome, missing_microbiome = 0, 0
+    wave_summary = []
 
-    def encoding(blocks):
-        if blocks not in encoder_cache:
-            encoder_cache[blocks] = core.microbiome(raw,taxa,pid,np.isin(folds,blocks),clr,pca)
-        return encoder_cache[blocks]
+    for outer, blocks, allowed in schedule:
+        test_fold = folds == outer
+        enc = allowed & np.isin(folds,blocks)
 
-    for outer in range(5):
-        enc = folds != outer
-        blocks = tuple(i for i in range(5) if i != outer)
+        def encoding(blocks):
+            key = (None if plan is None else outer, blocks)
+            if key not in encoder_cache:
+                trained = allowed & np.isin(folds,blocks)
+                encoder_cache[key] = core.microbiome(raw,taxa,pid,trained,clr,pca)
+            return encoder_cache[key]
+
         micro = encoding(blocks)
         y = core.target(person,"D_Glu",enc,phenotype)
         phenotype_support = supported & np.isfinite(y)
         without_profiles = micro["missing"].any(axis=1)
-        eligible_before_microbiome += int((~enc & phenotype_support).sum())
-        missing_microbiome += int((~enc & phenotype_support & without_profiles).sum())
+        eligible_before_microbiome += int((test_fold & phenotype_support).sum())
+        missing_microbiome += int((test_fold & phenotype_support & without_profiles).sum())
         eligible = phenotype_support & ~without_profiles
-        train, test = eligible & enc, eligible & ~enc
+        train, test = eligible & enc, eligible & test_fold
         if np.intersect1d(family[train],family[test]).size or not np.all(count[train|test]>=3):
             raise ValueError("Unexpected training or diary membership")
         h = core.host_matrix(person,train,"D_Glu")
@@ -108,6 +138,12 @@ def fit_partition(data, time_windows, gaps, seed, gates=False):
         baseline = full[:,0]+dt@theta
         y_res = residual[:,0]-d@theta
         response_oof[test], main_oof[test] = y[test],baseline[test]
+        wave_summary.append(dict(block=outer,train_n=int(train.sum()),test_n=int(test.sum()),
+                                 train_families=len(np.unique(family[train])),
+                                 test_families=len(np.unique(family[test]))))
+        if main_only:
+            print("BASELINE_FOLD",seed,outer,int(test.sum()),flush=True)
+            continue
 
         def archived_correction(z, zt):
             model = fit(d,z,residual[:,0],train)
@@ -151,6 +187,19 @@ def fit_partition(data, time_windows, gaps, seed, gates=False):
         sd = d[train,0].std()
         date_tr = d[:,0]*signal/sd
         date_va = dt[:,0]*signal/sd
+        temporal_signals = ()
+        if borrow_by_period:
+            recent = timing & (folds == blocks[-1])
+            earlier = timing & ~recent
+
+            def date_score(which):
+                a = archived.direction_coef(split_resid[:,0],split_resid[:,3],bio,which)
+                b = archived.direction_coef(split_resid[:,2],split_resid[:,1],bio,which)
+                return bio@((a+b)/2)
+
+            earlier_score,recent_score = date_score(earlier),date_score(recent)
+            concordance = 1.-np.abs(earlier_score-recent_score)/(np.abs(earlier_score)+np.abs(recent_score)+1e-10)
+            temporal_signals = (.5*(signal+recent_score),signal*concordance)
         _, date_extra = archived.orthogonal(protect,protect_test,date_tr,date_va,train)
 
         pc_norm = locked.standardized(pc[:,:3],train)
@@ -169,25 +218,47 @@ def fit_partition(data, time_windows, gaps, seed, gates=False):
         ])
         consensus = .25*np.mean(extra,axis=1)
         gate_predictions = []
+        active_counts = {}
         if gates:
-            high = count>=6
-            high_train = train & high
-            # Fit the projection in the covered group. Corrections stay zero outside that group.
-            _, date_high = archived.orthogonal(protect,protect_test,date_tr,date_va,high_train)
             pool_train = (variants[0]-old)*blend_train
             pool_test = (variants[0]-old)*blend_test
-            _, pool_high = archived.orthogonal(d,dt,pool_train,pool_test,high_train)
-            date_add = np.where(high[test],.25*date_high[test],0.)
-            pool_add = np.where(high[test],pool_high[test],0.)
+
+            def covered_additions(high):
+                high_train = train & high
+                if not high_train.any():
+                    raise ValueError("Coverage rule has no training support")
+                _, date_high = archived.orthogonal(protect,protect_test,date_tr,date_va,high_train)
+                _, pool_high = archived.orthogonal(d,dt,pool_train,pool_test,high_train)
+                return np.where(high[test],.25*date_high[test],0.), np.where(high[test],pool_high[test],0.)
+
+            active_counts["gate6"] = int(np.sum((count>=6) & test))
+            date_add,pool_add = covered_additions(count>=6)
             gate_predictions = [incumbent[test]+delta for delta in (date_add,pool_add,date_add+pool_add)]
+            for name, high in extra_gates.items():
+                a,b = covered_additions(high)
+                gate_predictions.append(incumbent[test]+a+b)
+                active_counts[name] = int(np.sum(high & test))
+            if temporal_signals:
+                high = count>=6
+                for revised in temporal_signals:
+                    _, correction = archived.orthogonal(protect,protect_test,d[:,0]*revised/sd,
+                                                        dt[:,0]*revised/sd,train & high)
+                    gate_predictions.append(incumbent[test]+pool_add+np.where(high[test],.25*correction[test],0.))
         corrections[test] = np.column_stack([
             ml_test[test], blend_test[test], incumbent[test],
             *[x[test] for x in calibrated], incumbent[test,None]+.25*extra,
             incumbent[test]+consensus, calibrated[0][test]+consensus, *gate_predictions,
         ])
+        wave_summary[-1]["active"] = active_counts
         print("REFINE_FOLD",seed,outer,int(test.sum()),int(timing.sum()),flush=True)
 
     ok = np.isfinite(response_oof)
+    if main_only:
+        for wave in wave_summary:
+            held_out = ok & (folds == wave["block"])
+            wave.update(baseline_diagnostics(response_oof[held_out],main_oof[held_out]))
+        return dict(people=int(ok.sum()),families=len(np.unique(family[ok])),waves=wave_summary,
+                    **baseline_diagnostics(response_oof[ok],main_oof[ok])),None,None
     y, error = response_oof[ok], response_oof[ok]-main_oof[ok]
     pred_error = error[:,None]-corrections[ok]
     if not np.isfinite(pred_error).all():
@@ -196,7 +267,12 @@ def fit_partition(data, time_windows, gaps, seed, gates=False):
     gains = error[:,None]**2 - pred_error**2
     groups, inverse = np.unique(family[ok],return_inverse=True)
     household = np.stack([np.bincount(inverse,weights=v) for v in gains.T])*100/tss
-    positive = np.stack([gains[folds[ok]==i].sum(axis=0) for i in range(5)])
+    positive = np.stack([gains[folds[ok]==w["block"]].sum(axis=0) for w in wave_summary])
+    for w in wave_summary:
+        near = folds[ok] == w["block"]
+        wave_tss = ((y[near]-y[near].mean())**2).sum()
+        w["main_r2"] = float(1 - np.sum(error[near]**2)/wave_tss)
+        w["delta_pp"] = dict(zip(names,(100*gains[near].sum(axis=0)/wave_tss).tolist()))
     stratum = {}
     for k, mask in zip(COVERAGE,(count[ok]<=5,count[ok]>5)):
         ty = y[mask]
@@ -207,7 +283,10 @@ def fit_partition(data, time_windows, gaps, seed, gates=False):
                   delta_pp=dict(zip(names,household.sum(axis=1).tolist())),
                   positive_folds=dict(zip(names,(positive>0).sum(axis=0).tolist())),
                   coverage=stratum, eligible_before_microbiome=eligible_before_microbiome,
-                  missing_microbiome=missing_microbiome)
+                  missing_microbiome=missing_microbiome, waves=wave_summary,
+                  marginal_pearson={"fiber":float(np.corrcoef(dose[ok],y)[0,1]),
+                                    "shannon":float(np.corrcoef(ecological[ok,1],y)[0,1]),
+                                    "three_species_score":float(np.corrcoef(ecological[ok,0],y)[0,1])})
     return output,groups,household
 
 
