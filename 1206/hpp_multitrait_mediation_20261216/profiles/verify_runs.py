@@ -72,6 +72,7 @@ JOBS=(
     Job("fiber_anchor","fiber_anchor","fiber_forward"),
     Job("fiber_lag","fiber_lag","fiber_forward"),
     Job("fiber_partition","fiber_partition","fiber_anchor"),
+    Job("fiber_echo","fiber_echo","fiber_lag"),
 )
 
 
