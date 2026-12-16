@@ -63,10 +63,11 @@ def support(waves,recipe,train):
     tr=train.loc[train[labels].notna().any(axis=1),labels]
     high=tr.notna().mean().to_numpy()>=.99
     s0=np.stack([s.scale_apply(z,limits)[0] for z in v.transpose(1,0,2)],axis=1)
-    check(high.sum()>=10,"discovery completeness")
     covered=common.mean(axis=1)>=s.MIN_FRACTION
     common_score=np.where(covered[:,None],(s0*common[:,None,:])@w,np.nan)
-    dense=np.where(common[:,high].all(axis=1)[:,None],s0[:,:,high]@w[high],np.nan)
+    dense=np.full_like(common_score,np.nan)
+    if high.sum()>=10:
+        dense=np.where(common[:,high].all(axis=1)[:,None],s0[:,:,high]@w[high],np.nan)
     coverage=obs.mean(axis=2)
     # A person-specific coverage count is an assay diagnostic.
     return dict(common=common_score,complete99=dense,detection=coverage),int(high.sum())
@@ -82,7 +83,16 @@ def run(t,waves,parts,tags):
         values=trends(tr,pair,tags,kind)
         data.update({kind+"."+k:v for k,v in values.items()})
     other,n=support(waves,spec[("lipid","fiber")],tr)
+    # Keep the all-assayed count and repeat on the actual score-training sample.
+    cols=spec[("lipid","fiber")][0]
+    cgm=spec[("cgm","fiber")][0]
+    active=(d.loc[tr.index,"device"].notna()&(tr[cols].notna().mean(axis=1)>=s.MIN_FRACTION)
+            &(tr[cgm].notna().mean(axis=1)>=s.MIN_FRACTION))
+    check(int(active.sum())==spec[("lipid","fiber")][-1],"joint training population")
+    joint,n2=support(waves,spec[("lipid","fiber")],tr.loc[active])
     data.update(other)
+    data["complete99_joint"]=joint["complete99"]
+    n=[n,n2]
     rows={k:sp.fit(t,v) for k,v in data.items()}
     sp.adjust(rows)
     return rows,n

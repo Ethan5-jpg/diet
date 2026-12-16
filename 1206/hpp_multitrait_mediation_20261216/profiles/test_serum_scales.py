@@ -33,3 +33,13 @@ class ScaleTests(unittest.TestCase):
         self.assertEqual(r["common"][0].tolist(),[15,15])
         self.assertTrue(np.isnan(r["complete99"][0]).all())
         self.assertEqual(r["detection"][0].tolist(),[1.,15/16])
+
+    def test_no_dense_panel(self):
+        v=pd.DataFrame(np.ones((30,13)))
+        v.iloc[0,:]=np.nan
+        v.iloc[1,4:]=np.nan
+        spec=list(v),np.array([[-2]*13,[2]*13,[0]*13,[1]*13]),np.ones(13),20
+        r,n=h.support([v,v],spec,v)
+        self.assertEqual(n,4)
+        self.assertTrue(np.isnan(r["complete99"]).all())
+        self.assertEqual(np.isfinite(r["common"]).sum(),56)
