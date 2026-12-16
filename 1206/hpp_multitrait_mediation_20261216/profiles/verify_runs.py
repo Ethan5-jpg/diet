@@ -83,6 +83,7 @@ JOBS=(
     Job("fiber_units","fiber_units","fiber_forward"),
     Job("fiber_sites","fiber_sites","fiber_partition"),
     Job("fiber_increment","fiber_increment","fiber_partition"),
+    Job("fiber_coverage","fiber_coverage","fiber_partition"),
 )
 
 
