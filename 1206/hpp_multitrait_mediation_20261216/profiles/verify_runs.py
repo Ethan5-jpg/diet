@@ -1,0 +1,182 @@
+"""Check profile outputs under private W, or resume after the main workflow.
+
+    python -B profiles/verify_runs.py
+    python -B profiles/verify_runs.py --compare /absolute/second/W
+    python -B profiles/verify_runs.py --run-missing
+
+The default is read-only. Resume launches scripts only for absent directories.
+An incomplete or modified output directory is never replaced. Comparisons
+cover the profile extensions only, excluding logs and previous archives.
+Use replay/check_bundle.py to check the preceding workflow independently.
+"""
+import argparse
+from dataclasses import dataclass
+from hashlib import sha256,file_digest
+import json
+import math
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+SOURCE=Path(__file__).resolve().parent
+BASE=SOURCE.parent
+sys.path.insert(0,str(BASE))
+import integrity
+
+
+@dataclass(frozen=True)
+class Job:
+    script:str
+    folder:str
+    parent:str=""
+    files:tuple=()
+    record:str="estimates.json"
+    code:str="code"
+
+
+# Topological order also covers cross-checks which read previous estimates.
+JOBS=(
+    Job("sweep","profiles",files=("individual","domains"),record="checks.json"),
+    Job("lipid_sets","lipid_sets",files=("classes","ablation"),record="checks.json",code="source"),
+    Job("attenuation","upf_adjustment","lipid_sets",code="source"),
+    Job("nested","upf_nested","attenuation",code="source"),
+    Job("paired","paired_profiles","sweep",record="results.json"),
+    Job("sharing","constraint_axes"),
+    Job("repeated","diet_changes","sharing"),
+    Job("crossfit","matched_profiles","sharing"),
+    Job("time_panel","time_panel"),
+    Job("history","earlier_tg"),
+    Job("resampling","resampling"),
+    Job("forecast","forecast"),
+    Job("cgm_field","cgm_field"),
+    Job("glucose","glucose","cgm_field"),
+    Job("variability","variability","glucose"),
+    Job("transport","transport","sweep"),
+    Job("follow_profiles","follow_profiles","sweep"),
+    Job("pressure_parts","pressure_parts","sweep"),
+    Job("balanced","balanced","sweep"),
+    Job("heart","heart","pressure_parts"),
+    Job("patterns","patterns","heart"),
+    Job("split_diet","split_diet","patterns"),
+    Job("retrain_changes","retrain_changes","split_diet"),
+    Job("complexity","complexity","split_diet"),
+    Job("contrast_boot","contrast_boot","complexity"),
+    Job("contrast_time","contrast_time","complexity"),
+    Job("direction","direction","contrast_time"),
+    Job("paired_history","paired_history","contrast_time"),
+)
+
+
+def require(condition,label):
+    if not condition:
+        raise ValueError(label)
+
+
+def digest(file):
+    require(not file.is_symlink() and file.is_file() and file.stat().st_size>0,"missing file or symlink "+file.name)
+    with file.open("rb") as f:
+        return file_digest(f,"sha256").hexdigest()
+
+
+def reject(token):
+    raise ValueError("invalid JSON number")
+
+
+def finite(token):
+    v=float(token)
+    require(math.isfinite(v),"non-finite JSON number")
+    return v
+
+
+def distinct(pairs):
+    result=dict(pairs)
+    require(len(result)==len(pairs),"duplicate JSON key")
+    return result
+
+
+def check_job(root,job,code,done,base):
+    folder=root/job.folder
+    require(folder.is_dir() and not folder.is_symlink(),"missing or linked directory "+job.folder)
+    expected={job.record,*(k+".parquet" for k in job.files)}
+    require({x.name for x in folder.iterdir()}==expected,"unexpected file set "+job.folder)
+    out={k:digest(folder/k) for k in sorted(expected)}
+    item=json.loads((folder/job.record).read_bytes(),parse_constant=reject,parse_float=finite,
+                    object_pairs_hook=distinct)
+    require(isinstance(item,dict) and item.get(job.code)==code[job.script],"stale source "+job.script)
+    if job.parent:
+        require(job.parent in done and item.get("parent")==done[job.parent],"stale parent "+job.script)
+    if job.script=="sweep":
+        require(item.get("base")==base,"core code changed")
+    elif job.script=="lipid_sets":
+        require(item.get("base")==code["sweep"],"lipid input code")
+    elif not job.parent or job.script=="variability":
+        require(item.get("sweep")==code["sweep"],"sweep source "+job.script)
+    if job.script in ("balanced","retrain_changes","contrast_boot","direction"):
+        require(item.get("resampling")==code["resampling"],"resampling source")
+    if job.script=="paired_history":
+        require(item.get("adjustment")==code["attenuation"],"adjustment source")
+    if job.script=="contrast_time":
+        require(item.get("bootstrap_source")==code["contrast_boot"] and
+                item.get("time_source")==code["time_panel"],"time control dependencies")
+    for k in job.files:
+        require(item.get(k)==out[k+".parquet"],"stale table "+k)
+    done[job.script]=out[job.record]
+    return {job.folder+"/"+k:v for k,v in out.items()}
+
+
+def validate_root(root):
+    require(root.is_absolute() and root.is_dir() and not root.is_symlink()
+            and not root.resolve().is_relative_to(BASE.parent),"separate private work directory required")
+
+
+def audit(root,base,run_missing=False,jobs=JOBS,source=SOURCE):
+    validate_root(root)
+    code={j.script:digest(source/(j.script+".py")) for j in jobs}
+    require(len(code)==len({j.folder for j in jobs})==len(jobs),"duplicate job")
+    done,tree={},{}
+    for job in jobs:
+        folder=root/job.folder
+        if run_missing and not folder.is_symlink() and not folder.exists():
+            print("RUN",job.script,flush=True)
+            subprocess.run([sys.executable,"-B","-u",str(source/(job.script+".py"))],check=True,
+                           cwd=BASE,env=dict(os.environ,W=str(root)))
+        tree.update(check_job(root,job,code,done,base))
+    return tree
+
+
+def compare(left,right):
+    changes=sorted(k for k in set(left)|set(right) if left.get(k)!=right.get(k))
+    require(not changes,"different files "+", ".join(changes))
+    return sha256(json.dumps(left,sort_keys=True).encode()).hexdigest()
+
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    g=ap.add_mutually_exclusive_group()
+    g.add_argument("--compare",type=Path)
+    g.add_argument("--run-missing",action="store_true")
+    args=ap.parse_args()
+    os.umask(0o077)
+    base=integrity.verify(BASE)
+    for key in ("panel_ranks","specificity"):
+        integrity.verify(BASE/key)
+    left=Path(os.environ["W"])
+    roots=[left]
+    if args.compare:
+        roots.append(args.compare)
+    for root in roots:
+        validate_root(root)
+        integrity.candidate_lock(root/"discovery/selection.json")
+        require((root/"exploratory/layers.parquet").is_file(),"complete the main workflow first")
+    if args.compare:
+        require(not left.samefile(args.compare),"must compare distinct workspaces")
+    first=audit(left,base,args.run_missing)
+    print("VERIFIED",len(JOBS),"jobs",len(first),"files",flush=True)
+    if args.compare:
+        other=audit(args.compare,base)
+        print("IDENTICAL",len(other),compare(first,other),flush=True)
+
+
+if __name__=="__main__":
+    main()
