@@ -112,6 +112,7 @@ JOBS=(
     Job("serum_refit","serum_refit","serum_forward"),
     Job("serum_sensitivity","serum_sensitivity","serum_intervals"),
     Job("serum_species","serum_species","serum_forward"),
+    Job("serum_history","serum_history","serum_sensitivity"),
 )
 
 
