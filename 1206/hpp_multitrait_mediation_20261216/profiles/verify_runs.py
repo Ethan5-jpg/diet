@@ -104,6 +104,7 @@ JOBS=(
     Job("fiber_paired_panel","fiber_paired_panel","fiber_increment"),
     Job("fiber_pca","fiber_pca","fiber_preexposure"),
     Job("fiber_detection","fiber_detection","fiber_pca"),
+    Job("fiber_multiplicity","fiber_multiplicity","fiber_detection"),
 )
 
 
@@ -155,6 +156,9 @@ def check_job(root,job,code,done,base):
         require(item.get("resampling")==code["resampling"],"resampling source")
     if job.script=="diary_error":
         require(item.get("bootstrap_source")==code["contrast_boot"],"diary bootstrap source")
+    if job.script=="fiber_multiplicity":
+        require(item.get("inputs")=={k:v for k,v in done.items() if k.startswith("fiber_")},
+                "multiple testing sources")
     if job.script=="fiber_paired_panel":
         require(item.get("preexposure")==done["fiber_preexposure"],"diagnostic anchors")
     if job.script=="fiber_joint_refit":
