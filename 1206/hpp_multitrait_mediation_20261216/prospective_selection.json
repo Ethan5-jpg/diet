@@ -1,0 +1,26 @@
+{
+  "tests": 2679,
+  "traits": 447,
+  "bh": 0,
+  "candidate_paths": [
+    [
+      "carb",
+      "oral_carb",
+      "body",
+      "body_comp_total_lean_mass"
+    ],
+    [
+      "carb",
+      "gut_carb",
+      "bone",
+      "femur_shaft_diff_bmd"
+    ],
+    [
+      "upf",
+      "gut_upf",
+      "ecg",
+      "j_mv_V1"
+    ]
+  ],
+  "sha256": "ab9d1a9c5ae4b2fdc9c21e655a50c1c5ef4c8007c7f17e5a84bb47e2b9f18b76"
+}
