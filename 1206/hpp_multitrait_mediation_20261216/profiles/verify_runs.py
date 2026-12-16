@@ -77,6 +77,7 @@ JOBS=(
     Job("fiber_brackets","fiber_brackets","sweep"),
     Job("fiber_tags","fiber_tags","sweep"),
     Job("fiber_markers","fiber_markers","fiber_brackets"),
+    Job("fiber_neighbors","fiber_neighbors","fiber_tags"),
 )
 
 
