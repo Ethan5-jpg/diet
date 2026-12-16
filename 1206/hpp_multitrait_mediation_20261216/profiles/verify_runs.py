@@ -128,6 +128,7 @@ JOBS=(
     Job("serum_clinical","serum_clinical","serum_extension"),
     Job("serum_acquisition","serum_acquisition","serum_extension"),
     Job("serum_entry","serum_entry","serum_clinical"),
+    Job("serum_orthogonal_assay","serum_orthogonal_assay","serum_clinical"),
 )
 
 
@@ -181,6 +182,9 @@ def check_job(root,job,code,done,base):
         require(item.get("bootstrap_source")==code["contrast_boot"],"diary bootstrap source")
     if job.script=="serum_extension":
         require(item.get("forward")==code["serum_forward"],"serum scoring algorithm")
+    if job.script=="serum_orthogonal_assay":
+        require(item.get("calibration")==code["fiber_calibration"] and
+                item.get("diaries")==code["serum_diaries"],"cross-assay calibration sources")
     if job.script=="serum_acquisition":
         require(item.get("echo")==code["fiber_echo"] and
                 item.get("timing")==done["serum_forward"],"acquisition inputs")
