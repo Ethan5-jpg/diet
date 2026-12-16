@@ -108,6 +108,7 @@ JOBS=(
     Job("serum_cohort","serum_cohort","fiber_assay_dates"),
     Job("serum_exposure","serum_exposure","serum_cohort"),
     Job("serum_forward","serum_forward","serum_exposure"),
+    Job("serum_intervals","serum_intervals","serum_forward"),
 )
 
 
