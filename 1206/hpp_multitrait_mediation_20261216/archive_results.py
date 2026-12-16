@@ -19,7 +19,7 @@ def save(tag):
             if rel.parts[0] in ("source_history", "projection", "inputs", "repeat", "legacy") and p.suffix != ".json":
                 continue
             keep = (p.suffix in (".json", ".status") or
-                    (rel.parts[0] == "paper" and p.suffix in (".csv", ".svg", ".png")) or
+                    (rel.parts[0] == "paper" and p.suffix in (".csv", ".svg", ".png", ".txt")) or
                     (p.parent.name.startswith("body_refit") and p.suffix == ".npz"))
             if keep:
                 z.write(p, rel.as_posix())
