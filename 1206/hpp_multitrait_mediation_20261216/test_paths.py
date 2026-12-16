@@ -1,5 +1,6 @@
 """Synthetic identities. No HPP values, filenames or network access required."""
 import unittest
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -29,9 +30,39 @@ def sample(n=450):
 
 class Paths(unittest.TestCase):
     def test_ols_cluster_and_product(self):
-        import statsmodels.api as sm
         d = sample()
         t, q, v, g, _ = design(d, "x", "m", "y")
+        r = many(q, *v.T, g)
+        x, m, y = v.T
+        def fit(target, *covs):
+            # Independent full design and explicit cluster sandwich, also available
+            # in the research environment without the optional statsmodels package.
+            z = np.column_stack([q, *covs])
+            inv = np.linalg.inv(z.T@z)
+            b = inv@z.T@target
+            err = target-z@b
+            ids = np.unique(g)
+            score = np.stack([z[g == i].T@err[g == i] for i in ids])
+            n, p = z.shape
+            h = len(ids)
+            var = inv @ (score.T@score) @ inv.T * (h/(h-1)) * ((n-1)/(n-p))
+            se = np.sqrt(var.diagonal())
+            return SimpleNamespace(params=b, bse=se, pvalues=2*stats.t.sf(np.abs(b)/se, h-1))
+        a, b, c = fit(m, x), fit(y, x, m), fit(y, x)
+        self.assertAlmostEqual(float(r["ab"][0]), c.params[-1] - b.params[-2], places=10)
+        for k, model in [("a", a), ("b", b), ("c", c)]:
+            np.testing.assert_allclose(r["p"+k], model.pvalues[-1], rtol=1.e-7)
+            np.testing.assert_allclose(r["s"+k], model.bse[-1], rtol=1.e-7)
+        self.assertAlmostEqual(float(r["sd"][0]), b.bse[-2], places=10)
+
+    def test_statsmodels_when_installed(self):
+        try:
+            import statsmodels.api as sm
+        except ModuleNotFoundError as exc:
+            if exc.name == "statsmodels":
+                raise unittest.SkipTest("Optional comparison against statsmodels") from exc
+            raise
+        _, q, v, g, _ = design(sample(), "x", "m", "y")
         r = many(q, *v.T, g)
         x, m, y = v.T
         def fit(target, *covs):
