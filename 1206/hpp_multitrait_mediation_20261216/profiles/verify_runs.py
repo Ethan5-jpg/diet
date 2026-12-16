@@ -116,6 +116,7 @@ JOBS=(
     Job("serum_diaries","serum_diaries","serum_intervals"),
     Job("serum_scales","serum_scales","serum_species"),
     Job("serum_comparators","serum_comparators","serum_forward"),
+    Job("serum_intervention","serum_intervention","serum_sensitivity"),
 )
 
 
