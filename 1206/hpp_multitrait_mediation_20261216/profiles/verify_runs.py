@@ -100,6 +100,7 @@ JOBS=(
     Job("fiber_middle","fiber_middle","fiber_preexposure"),
     Job("fiber_reversal","fiber_reversal","fiber_clock_swap"),
     Job("fiber_joint_refit","fiber_joint_refit","fiber_preexposure"),
+    Job("fiber_assay_dates","fiber_assay_dates","fiber_anchor"),
 )
 
 
