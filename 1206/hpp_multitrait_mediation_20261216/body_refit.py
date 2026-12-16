@@ -15,7 +15,7 @@ from refit import resample
 from scores import EPS, confounders, residual
 from transfer import abundance
 
-ROOT = EXTRA/"body_refit"
+ROOT = EXTRA/"body_refit_v2"
 TARGETS = [("fiber", "fatmass"), ("fiber", "ratio"), ("upf", "tag492"),
            ("upf", "fatmass"), ("fiber", "bmi"), ("upf", "mag")]
 LABELS = ["a", "a_locked", "ab", "ab_locked", "shift"]
@@ -157,7 +157,7 @@ def main():
     dest = ROOT/("result_%d.json" % args.draws)
     check(not dest.exists(), "completed previously")
     source = EXTRA/"body_score.json"
-    fingerprint = dict(seed=SEED, code=sha(STUDY/"body_refit.py"), results=sha(source))
+    fingerprint = dict(seed=SEED, code=sha(STUDY/"body_refit.py"), body_score_digest=sha(source))
     plan = prepare()
     point = draw(plan, 0)
     verify(json.loads(source.read_bytes()), point)
