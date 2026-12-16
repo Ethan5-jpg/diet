@@ -79,6 +79,7 @@ JOBS=(
     Job("fiber_markers","fiber_markers","fiber_brackets"),
     Job("fiber_neighbors","fiber_neighbors","fiber_tags"),
     Job("fiber_bridge","fiber_bridge","fiber_anchor"),
+    Job("fiber_tracking","fiber_tracking","fiber_forward"),
 )
 
 
@@ -130,6 +131,9 @@ def check_job(root,job,code,done,base):
         require(item.get("resampling")==code["resampling"],"resampling source")
     if job.script=="diary_error":
         require(item.get("bootstrap_source")==code["contrast_boot"],"diary bootstrap source")
+    if job.script=="fiber_tracking":
+        require(item.get("resampling")==code["resampling"] and
+                item.get("repeats")==code["repeated"],"repeated diet source")
     if job.script=="fiber_markers":
         require(item.get("forward")==done["fiber_forward"],"marker timing")
     if job.script=="fiber_brackets":
