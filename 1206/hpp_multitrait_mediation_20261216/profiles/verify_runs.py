@@ -66,6 +66,7 @@ JOBS=(
     Job("direction","direction","contrast_time"),
     Job("paired_history","paired_history","contrast_time"),
     Job("components","components","paired_history"),
+    Job("diary_error","diary_error","components"),
 )
 
 
@@ -113,8 +114,10 @@ def check_job(root,job,code,done,base):
         require(item.get("base")==code["sweep"],"lipid input code")
     elif not job.parent or job.script=="variability":
         require(item.get("sweep")==code["sweep"],"sweep source "+job.script)
-    if job.script in ("balanced","retrain_changes","contrast_boot","direction"):
+    if job.script in ("balanced","retrain_changes","contrast_boot","direction","diary_error"):
         require(item.get("resampling")==code["resampling"],"resampling source")
+    if job.script=="diary_error":
+        require(item.get("bootstrap_source")==code["contrast_boot"],"diary bootstrap source")
     if job.script=="components":
         require(item.get("full")==done["complexity"],"matched sample estimates")
     if job.script=="paired_history":
