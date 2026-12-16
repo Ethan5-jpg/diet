@@ -8,6 +8,7 @@ measure the same contrast and are not independent replications.
 """
 from pathlib import Path
 import os
+import math
 import sweep as s
 import fiber_anchor as anchor
 import fiber_forward as f
@@ -51,8 +52,10 @@ def components(values):
     theory=100*fat/(fat+lean)
     raw=share if np.median(share)>1 else share*100
     agreement=float(np.median(abs(theory-raw)))
-    u,v,pct=clipped(np.column_stack([np.log(fat),np.log(lean),raw])).T
-    return np.column_stack([u,v,u-v,np.logaddexp(u,v),pct]),agreement
+    # Scalar libm avoids address-dependent vector tails on nonaligned subgroups.
+    u,v,pct=clipped(np.column_stack([[math.log(x) for x in fat],[math.log(x) for x in lean],raw])).T
+    total=np.fromiter((math.log(math.exp(x)+math.exp(y)) for x,y in zip(u,v,strict=True)),float)
+    return np.column_stack([u,v,u-v,total,pct]),agreement
 
 
 def terms(t,z,ref):
