@@ -109,6 +109,7 @@ JOBS=(
     Job("serum_exposure","serum_exposure","serum_cohort"),
     Job("serum_forward","serum_forward","serum_exposure"),
     Job("serum_intervals","serum_intervals","serum_forward"),
+    Job("serum_refit","serum_refit","serum_forward"),
 )
 
 
@@ -160,6 +161,9 @@ def check_job(root,job,code,done,base):
         require(item.get("resampling")==code["resampling"],"resampling source")
     if job.script=="diary_error":
         require(item.get("bootstrap_source")==code["contrast_boot"],"diary bootstrap source")
+    if job.script=="serum_refit":
+        require(item.get("intervals")==code["serum_intervals"] and item.get("joint")==code["fiber_joint_refit"],
+                "bootstrap code")
     if job.script=="serum_forward":
         require(item.get("anchor")==done["fiber_anchor"] and item.get("forward")==done["fiber_forward"],
                 "source projections")
