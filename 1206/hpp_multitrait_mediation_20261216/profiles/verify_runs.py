@@ -68,6 +68,7 @@ JOBS=(
     Job("components","components","paired_history"),
     Job("diary_error","diary_error","components"),
     Job("fiber_calendar","fiber_calendar","sweep"),
+    Job("fiber_forward","fiber_forward","fiber_calendar"),
 )
 
 
