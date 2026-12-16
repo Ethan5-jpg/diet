@@ -91,6 +91,7 @@ JOBS=(
     Job("fiber_constraints","fiber_constraints","fiber_partition"),
     Job("fiber_deltas","fiber_deltas","fiber_tracking"),
     Job("fiber_resolution","fiber_resolution","fiber_constraints"),
+    Job("fiber_taxa","fiber_taxa","fiber_resolution"),
 )
 
 
@@ -142,6 +143,8 @@ def check_job(root,job,code,done,base):
         require(item.get("resampling")==code["resampling"],"resampling source")
     if job.script=="diary_error":
         require(item.get("bootstrap_source")==code["contrast_boot"],"diary bootstrap source")
+    if job.script=="fiber_taxa":
+        require(item.get("deltas")==done["fiber_deltas"],"transition definitions")
     if job.script=="fiber_deltas":
         require(item.get("partition")==done["fiber_partition"],"paired DXA definitions")
     if job.script=="fiber_constraints":
