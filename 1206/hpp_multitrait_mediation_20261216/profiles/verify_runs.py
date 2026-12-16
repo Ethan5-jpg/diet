@@ -73,6 +73,7 @@ JOBS=(
     Job("fiber_lag","fiber_lag","fiber_forward"),
     Job("fiber_partition","fiber_partition","fiber_anchor"),
     Job("fiber_echo","fiber_echo","fiber_lag"),
+    Job("fiber_refits","fiber_refits","fiber_echo"),
 )
 
 
@@ -124,6 +125,9 @@ def check_job(root,job,code,done,base):
         require(item.get("resampling")==code["resampling"],"resampling source")
     if job.script=="diary_error":
         require(item.get("bootstrap_source")==code["contrast_boot"],"diary bootstrap source")
+    if job.script=="fiber_refits":
+        require(item.get("resampling")==code["resampling"] and
+                item.get("partition")==done["fiber_partition"],"fiber refit sources")
     if job.script=="components":
         require(item.get("full")==done["complexity"],"matched sample estimates")
     if job.script=="paired_history":
