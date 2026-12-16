@@ -97,6 +97,7 @@ JOBS=(
     Job("fiber_preexposure","fiber_preexposure","fiber_partition"),
     Job("fiber_nonlinear","fiber_nonlinear","fiber_constraints"),
     Job("fiber_calibration","fiber_calibration","fiber_nmr"),
+    Job("fiber_middle","fiber_middle","fiber_preexposure"),
 )
 
 
@@ -148,6 +149,8 @@ def check_job(root,job,code,done,base):
         require(item.get("resampling")==code["resampling"],"resampling source")
     if job.script=="diary_error":
         require(item.get("bootstrap_source")==code["contrast_boot"],"diary bootstrap source")
+    if job.script=="fiber_middle":
+        require(item.get("markers")==done["fiber_markers"],"fixed candidate list")
     if job.script=="fiber_preexposure":
         require(item.get("brackets")==code["fiber_brackets"] and
                 item.get("coverage")==code["fiber_coverage"],"time contrast sources")
