@@ -132,7 +132,7 @@ def main():
                bh_endpoints=int(r.loc[r.q < .05, "y"].nunique()),
                selected=chosen.to_dict("records"), sha256=sha(dest), seconds=time.monotonic()-start,
                code={key: sha(STUDY / key) for key in [
-                   "screen.py", "breadth.py", "paths.py", "scores.py", "PROTOCOL.md",
+                   "screen.py", "breadth.py", "paths.py", "scores.py", "integrity.py",
                    "features.py", "phenotypes.py", "fixed.py", "inventory.py"]})
     write(root / "selection.json", out)
     print("SCREEN", out["endpoints"], len(r), out["bh"], out["bh_endpoints"])

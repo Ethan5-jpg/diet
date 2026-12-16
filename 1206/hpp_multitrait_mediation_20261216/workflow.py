@@ -10,6 +10,7 @@ import time
 for variable in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[variable] = "1"
 
+import integrity
 from inventory import PROJECT, RAW, STUDY, WORK, check, sha, write
 
 
@@ -18,17 +19,11 @@ def get(file):
 
 
 def sources():
-    manifest = get(STUDY/"sha256.json")
-    code = {f.name for f in STUDY.iterdir() if f.suffix in (".py", ".md", ".json") and f.name != "sha256.json"}
-    check(code == set(manifest), "incomplete source manifest")
-    for name, digest in manifest.items():
-        check(name == Path(name).name and not (STUDY/name).is_symlink(), "unsafe source path")
-        check(sha(STUDY/name) == digest, "source checksum "+name)
-    print("SOURCES VERIFIED", len(manifest), sha(STUDY/"sha256.json"), flush=True)
+    print("SOURCES VERIFIED", integrity.verify(STUDY), flush=True)
 
 
 def rebind(original, current, repeated=False):
-    """The initial seal includes elapsed time. A re-run must still recover the same public choices."""
+    """The initial seal includes elapsed time. A re-run must still recover the same choices."""
     keys = ("tests", "traits", "bh", "candidate_paths")
     if repeated:
         check(all(original[k] == current["summary"][k] for k in keys), "different repeat selection")
@@ -40,8 +35,8 @@ def rebind(original, current, repeated=False):
 
 
 def seal(repeated=False):
-    original = get(STUDY/("prospective_selection.json" if repeated else "selection.json"))
     current = WORK/("prospective/panel_lock.json" if repeated else "discovery/selection.json")
+    original = integrity.candidate_lock(current, repeated)
     rebind(original, get(current), repeated)
     key = "sha256" if repeated else "selection_sha256"
     name = "dated_selection.json" if repeated else "initial_selection.json"
@@ -51,7 +46,7 @@ def seal(repeated=False):
     if not path.exists():
         write(path, lock)
     check(get(path) == lock, "local replay seal mismatch")
-    print("MATCHED PUBLISHED CANDIDATES", original[key], "new run", lock[key], flush=True)
+    print("SELECTION VERIFIED", lock[key], flush=True)
     return str(path.resolve())
 
 
@@ -60,7 +55,7 @@ def do(phase, cmd, *, resume=False):
     receipt = logs/(phase+".json")
     if resume and receipt.exists():
         done = get(receipt)
-        check(done["command"] == cmd and done["code"] == sha(STUDY/"sha256.json"), "run configuration")
+        check(done["command"] == cmd and done["code"] == integrity.verify(STUDY), "run configuration")
         check(sha(logs/done["log"]) == done["digest"], "previous log changed")
         print("verified prior stage", phase, flush=True)
         return
@@ -72,7 +67,7 @@ def do(phase, cmd, *, resume=False):
         r = subprocess.run([sys.executable, "-B", "-u", *cmd], stdout=f, stderr=subprocess.STDOUT,
                            cwd=STUDY, timeout=3600)
     check(r.returncode == 0, "failed stage "+phase+" see "+str(log))
-    write(receipt, dict(command=cmd, code=sha(STUDY/"sha256.json"), log=log.name, digest=sha(log),
+    write(receipt, dict(command=cmd, code=integrity.verify(STUDY), log=log.name, digest=sha(log),
                         seconds=time.monotonic()-start))
     print("finished", phase, round(time.monotonic()-start, 1), flush=True)
 
@@ -85,10 +80,10 @@ def destination(resume):
     if not resume:
         check(not target.exists(), "fresh reproduction requires a new work directory")
         (target/"reproduction").mkdir(parents=True, mode=0o700)
-        write(target/"reproduction"/"run.json", dict(code=sha(STUDY/"sha256.json"), project=str(PROJECT.resolve()),
+        write(target/"reproduction"/"run.json", dict(code=integrity.verify(STUDY), project=str(PROJECT.resolve()),
                                                      raw=str(RAW.resolve()), python=sys.executable))
     old = get(target/"reproduction"/"run.json")
-    check(old == dict(code=sha(STUDY/"sha256.json"), project=str(PROJECT.resolve()), raw=str(RAW.resolve()),
+    check(old == dict(code=integrity.verify(STUDY), project=str(PROJECT.resolve()), raw=str(RAW.resolve()),
                       python=sys.executable), "reproduction settings")
 
 

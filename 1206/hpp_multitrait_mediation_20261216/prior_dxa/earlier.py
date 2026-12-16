@@ -15,13 +15,13 @@ sys.path.insert(0, str(HERE.parent))
 
 import numpy as np
 from compare_runs import compare
+import integrity
 from inventory import FAM, STUDY, WORK, check, sha, write
 from layers import EXTRA, joined, subset
 from longitudinal import ordered_frame
 from paths import bootstrap, design, many, path
 from workflow import sources
 
-PARENT = "d56aab9907dd4e504816ca60730cf2ead0be95411748389f8963279f0101c0b6"
 PROXY = ["base_bmi", "base_waist"]
 X, M = "fiber", "gut_fiber"
 OUT = Path("prior_dxa")/"estimates.json"
@@ -109,7 +109,7 @@ def run():
         panels[name+"_without"] = estimate(unpaired, more, 125700+j, paired=False)
         if role == "all":
             panels["strict"] = estimate(paired.loc[paired.early], more, 125602)
-    return dict(panels=panels, parent=PARENT, source=sha(HERE/"sha256.json"))
+    return dict(panels=panels, parent=integrity.verify(STUDY), source=integrity.verify(HERE))
 
 
 def short_text(z):
@@ -134,24 +134,19 @@ def short_text(z):
 
 
 def verify():
-    check(sha(STUDY/"sha256.json") == PARENT, "parent source manifest")
     sources()
-    digests = json.loads((HERE/"sha256.json").read_bytes())
-    check(set(digests) == {"README.md", "earlier.py", "test_earlier.py"}, "extension manifest")
-    for f, h in digests.items():
-        check(not (HERE/f).is_symlink() and sha(HERE/f) == h, "extension source "+f)
-    print("BASELINE SOURCES VERIFIED", sha(HERE/"sha256.json"))
+    print("MODULE VERIFIED", integrity.verify(HERE))
 
 
 def archive(tag, path, tab):
     check(tag.isalnum(), "archive tag")
-    target = STUDY/("results_prior_dxa_"+tag+"_TRE_ONLY.zip")
+    target = integrity.archive_dir(WORK)/("results_prior_dxa_"+tag+"_TRE_ONLY.zip")
     check(not target.exists(), "existing archive")
     buf = io.BytesIO()
     with ZipFile(buf, "w", compression=ZIP_DEFLATED) as z:
         z.writestr("estimates.json", path.read_bytes())
         z.writestr("summary.txt", tab)
-        z.writestr("sha256.json", (HERE/"sha256.json").read_bytes())
+        z.writestr("sha256.json", integrity.source_manifest(HERE))
     with ZipFile(buf) as z:
         check(z.testzip() is None and z.read("summary.txt") == tab, "archive validation")
     target.write_bytes(buf.getvalue())
@@ -177,7 +172,7 @@ def main():
         p.parent.mkdir(exist_ok=True)
         write(p, z)
     z = json.loads(p.read_bytes())
-    check(z["parent"] == PARENT and z["source"] == sha(HERE/"sha256.json"), "result version")
+    check(z["parent"] == integrity.verify(STUDY) and z["source"] == integrity.verify(HERE), "result version")
     tab = short_text(z)
     if args.compare:
         ref = args.compare/OUT

@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from features import ACT, baseline
+from integrity import candidate_lock
 from inventory import (FAM, KEY, PID, RAW, ROLE, STUDY, WORK, check, date, raw, read, sha, write)
 from phenotypes import AWAY, ROLE_NAME, distinct, panel
 from repeat_inputs import repeated
@@ -25,7 +26,7 @@ def load_candidates(role, d):
     selection = json.loads((WORK / "discovery" / "selection.json").read_bytes())
     names = [v["y"] for v in selection["selected"]]
     check(len(names) == len(CAND), "candidate set")
-    lock = json.loads((STUDY / "selection.json").read_bytes())
+    lock = candidate_lock(WORK/"discovery/selection.json")
     check(names == [v[2] for v in lock["selected"]], "candidate order")
     if role == "discovery":
         file = root / "traits.parquet"

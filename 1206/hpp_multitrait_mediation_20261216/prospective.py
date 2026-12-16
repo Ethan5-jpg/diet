@@ -25,7 +25,7 @@ SEEN = {
     "blood_prior": {"bt__"+k+"_float_value" for k in ["hdl_cholesterol", "triglycerides", "hba1c"]},
 }
 ULTRA = ("elasticity_qbox_mean", "velocity_qbox_mean", "viscosity_qbox_mean", "dispersion_qbox_mean")
-CODE = ["REPEATED_PANEL.md", "prospective.py", "inventory.py", "features.py", "scores.py",
+CODE = ["integrity.py", "prospective.py", "inventory.py", "features.py", "scores.py",
         "phenotypes.py", "breadth.py", "paths.py"]
 
 

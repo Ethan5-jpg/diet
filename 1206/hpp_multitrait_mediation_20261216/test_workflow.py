@@ -14,6 +14,7 @@ import pandas as pd
 import audit
 import evidence
 import workflow as w
+import integrity
 from atlas import combine
 from inventory import FAM, PID, ROLE, sha, write
 from phenotypes import FUTURE, PANEL, ROLE_NAME
@@ -28,9 +29,11 @@ def folder():
         s.mkdir(parents=True)
         p = f/"work"
         (s/"main.py").write_bytes(b"print(123)\n")
-        write(s/"sha256.json", {"main.py": sha(s/"main.py")})
+        from hashlib import sha256
+        digest = sha256(integrity.source_manifest(s)).hexdigest()
         with patch.multiple(w, STUDY=s, WORK=p, PROJECT=f/"project", RAW=f/"data"), \
-              patch.dict(os.environ, {"W": str(p)}), redirect_stdout(io.StringIO()):
+              patch.dict(os.environ, {"W": str(p)}), patch.dict(integrity.PINS, {s.name: digest}), \
+              redirect_stdout(io.StringIO()):
             yield s, p
 
 
@@ -108,12 +111,17 @@ class Replay(unittest.TestCase):
         with folder() as (s, p):
             (p/"discovery").mkdir(parents=True)
             (p/"reproduction").mkdir()
-            write(s/"selection.json", public)
             write(p/"discovery/selection.json", private)
-            lock = Path(w.seal())
-            self.assertEqual(w.get(lock)["selection_sha256"], sha(p/"discovery/selection.json"))
-            self.assertEqual(w.get(s/"selection.json"), public)
-            self.assertEqual(w.seal(), str(lock))
+            expected = integrity.digest(integrity.extract(private, False))
+            with patch.object(integrity, "CHOICES", (expected, "other")):
+                lock = Path(w.seal())
+                self.assertEqual(w.get(lock)["selection_sha256"], sha(p/"discovery/selection.json"))
+                self.assertFalse((s/"selection.json").exists())
+                self.assertEqual(w.seal(), str(lock))
+            with self.assertRaisesRegex(ValueError, "candidate"):
+                w.seal()
+
+
         dated = dict(tests=15, traits=4, bh=0, candidate_paths=[["a", "b", "c", "d"]])
         w.rebind(dated, dict(summary=dated), True)
         with self.assertRaises(ValueError):
@@ -128,7 +136,7 @@ class Replay(unittest.TestCase):
                      pa=.0002, pb=.003, joint=.003, ci_ab=[.02, .12])
             first = {"visit": {n: deepcopy(z) for n in PANEL}, "ordered": {n: deepcopy(z) for n in FUTURE}}
             rows = [dict(z, x="x", m="m", y="y"+str(i)) for i in range(8)]
-            write(s/"selection.json", {"selected": [[row[k] for k in ["x", "m", "y"]] for row in rows]})
+            expected = {"selected": [[row[k] for k in ["x", "m", "y"]] for row in rows]}
             write(p/"fixed.json", first)
             held = deepcopy(rows)
             held[0] = dict(x="x", m="m", y="y0", families=60, joint=1., status="low support")
@@ -136,7 +144,7 @@ class Replay(unittest.TestCase):
             out.update(selected=selected, selection_sha256="lock", script=sha(s/"replicate.py"),
                        selected_sha256=sha(p/"selected.parquet"))
             write(p/"replication.json", out)
-            with patch.object(audit, "STUDY", s):
+            with patch.object(audit, "STUDY", s), patch.object(audit, "candidate_lock", return_value=expected):
                 audit.role_result(p, "lock")
                 out["selected"][1]["global_holm"] = .01
                 with patch.object(audit, "get", lambda f: out if f.name == "replication.json" else w.get(f)):

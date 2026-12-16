@@ -16,6 +16,7 @@ from scipy.linalg import solve
 
 from body_score import BODY, ROLES, XS, project
 from compare_runs import compare
+import integrity
 from inventory import FAM, STUDY, WORK, check, sha, write
 from layers import EXTRA, joined, subset
 from longitudinal import SHIFT, differences
@@ -26,7 +27,6 @@ from workflow import sources
 
 REPS = 4999
 DIRECTIONS = 100
-BASE_HASH = "d56aab9907dd4e504816ca60730cf2ead0be95411748389f8963279f0101c0b6"
 OUT = Path("specificity")/"summary.json"
 
 
@@ -239,17 +239,13 @@ def run():
         print("difference %+.5f [%+.5f,%+.5f]" % (z["diff"], *z["simultaneous"]))
     dest.parent.mkdir(mode=0o700, exist_ok=True)
     write(dest, dict(training=training, estimates=rows, changes=changes, draws=REPS,
-                     source=sha(HERE/"sha256.json"), parent=BASE_HASH))
+                     source=integrity.verify(HERE), parent=integrity.verify(STUDY)))
     print("SPECIFICITY COMPLETE", sha(dest))
 
 
 def verify():
-    check(sha(STUDY/"sha256.json") == BASE_HASH, "parent version")
     sources()
-    m = json.loads((HERE/"sha256.json").read_bytes())
-    check(set(m) == {"specificity.py", "test_specificity.py", "README.md"}, "extension contents")
-    check(all(sha(HERE/k) == v for k, v in m.items()), "extension version")
-    print("EXTENSION VERIFIED", sha(HERE/"sha256.json"))
+    print("MODULE VERIFIED", integrity.verify(HERE))
 
 
 if __name__ == "__main__":
@@ -262,7 +258,7 @@ if __name__ == "__main__":
     if opt.compare:
         check(opt.compare.is_absolute() and opt.compare.resolve() != WORK.resolve(), "different runs required")
         first, last = [json.loads((folder/OUT).read_bytes()) for folder in (opt.compare, WORK)]
-        check(first["source"] == sha(HERE/"sha256.json"), "comparison version")
+        check(first["source"] == integrity.verify(HERE), "comparison version")
         print("EXTENSION REPRODUCED", compare(first, last), "numeric entries", sha(WORK/OUT))
     elif not opt.verify:
         run()

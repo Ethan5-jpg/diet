@@ -5,6 +5,7 @@ import time
 
 import numpy as np
 
+from integrity import candidate_lock
 from inventory import STUDY, check, sha, write
 from paths import adjusted
 from phenotypes import panel
@@ -12,8 +13,10 @@ from prospective import ROOT, model, sources
 
 
 def verify(file):
-    public = json.loads(file.read_bytes())
     lockfile = ROOT/"panel_lock.json"
+    public = candidate_lock(lockfile, True)
+    if file is not None:
+        check(public == json.loads(file.read_bytes()), "repeat selection digest")
     lock = json.loads(lockfile.read_bytes())
     if public["sha256"] != sha(lockfile) or public["candidate_paths"] != lock["summary"]["candidate_paths"]:
         print("Check transcription", sha(lockfile), lock["summary"]["candidate_paths"])
@@ -60,11 +63,11 @@ def results(tests, role):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lock", default="prospective_selection.json")
+    ap.add_argument("--lock")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     start = time.monotonic()
-    lock = verify(STUDY/args.lock)
+    lock = verify(STUDY/args.lock if args.lock else None)
     if args.check or not lock["selected"]:
         return
     dest = ROOT/"prospective_validation.json"

@@ -22,6 +22,7 @@ import numpy as np
 
 from evidence import rows_fixed
 from figures import W, INK, MUTED, LIGHT, LINE, COL, bar, caption, fmt, label, marker, page, stroke
+import integrity
 from inventory import STUDY, WORK, check, sha
 from specificity import OUT, verify
 
@@ -199,7 +200,7 @@ def main():
     args = parser.parse_args()
     verify()
     r = json.loads((WORK/OUT).read_bytes())
-    check(r["source"] == sha(ROOT/"sha256.json") and r["draws"] == 4999, "extension version")
+    check(r["source"] == integrity.verify(ROOT) and r["draws"] == 4999, "extension version")
     files = {"locked.txt": locked(rows_fixed()), "benchmark.txt": metrics(r)}
     report(files)
     target = (WORK/OUT).parent
@@ -212,7 +213,7 @@ def main():
     if args.archive:
         check(args.archive.isalnum(), "archive tag")
         name = "results_specificity_"+args.archive+"_TRE_ONLY.zip"
-        out = STUDY/name
+        out = integrity.archive_dir(WORK)/name
         assets = ["summary.json", *files, "figures/specificity.png", "figures/specificity.svg"]
         buffer = io.BytesIO()
         with ZipFile(buffer, "w", compression=ZIP_DEFLATED) as z:

@@ -8,6 +8,7 @@ import pandas as pd
 
 from evidence import as_csv, paper_blocks, tables
 from features import FOOD
+from integrity import candidate_lock
 from inventory import D, FAM, PID, ROLE, STUDY, WORK, check, sha
 from layers import EXTRA, joined
 from paths import adjusted
@@ -27,21 +28,15 @@ def check_source(receipt, script):
 
 
 def lock_checks(reproduction):
-    initial = WORK/"reproduction"/"initial_selection.json" if reproduction else STUDY/"selection.json"
-    dated = WORK/"reproduction"/"dated_selection.json" if reproduction else STUDY/"prospective_selection.json"
-    if reproduction:
-        for file, source, key in [(initial, STUDY/"selection.json", "selection_sha256"),
-                                  (dated, STUDY/"prospective_selection.json", "sha256")]:
-            x, y = get(file), get(source)
-            x.pop(key)
-            y.pop(key)
-            check(x == y, "published selections changed")
+    initial = WORK/"reproduction/initial_selection.json" if reproduction else None
+    dated = WORK/"reproduction/dated_selection.json" if reproduction else None
     _, seal = verify_selected(initial)
     verify_repeated(dated)
+    expected = candidate_lock(WORK/"prospective/panel_lock.json", True)
     v = get(WORK/"prospective"/"prospective_validation.json")
-    check(v["code"] == sha(STUDY/"prospective_validate.py") and v["lock"] == get(dated)["sha256"],
+    check(v["code"] == sha(STUDY/"prospective_validate.py") and v["lock"] == expected["sha256"],
           "repeat validation link")
-    check(all(len(z) == len(get(dated)["candidate_paths"]) for z in v["results"].values()), "repeat denominator")
+    check(all(len(z) == len(expected["candidate_paths"]) for z in v["results"].values()), "repeat denominator")
     check(get(WORK/"inventory.json")["roster"] == sha(D/"roles_v2_full_TRE_ONLY.parquet"), "W20")
     for root, field in [("inputs", "sha256"), ("projection", "assets")]:
         folder = WORK/root
@@ -69,7 +64,7 @@ def role_result(folder, seal):
     check(z["selection_sha256"] == seal and z["script"] == sha(STUDY/"replicate.py"), "replication seal")
     check(z["selected_sha256"] == sha(folder/"selected.parquet"), "additional study outcomes")
     chosen = [[item[k] for k in ["x", "m", "y"]] for item in z["selected"]]
-    check(chosen == get(STUDY/"selection.json")["selected"], "candidate order")
+    check(chosen == candidate_lock(WORK/"discovery/selection.json")["selected"], "candidate order")
     original = get(folder/"fixed.json")
     rows = []
     for label, names in (("visit", PANEL), ("ordered", FUTURE)):
@@ -116,7 +111,7 @@ def atlas_checks():
         check_source(root/(k+".json"), "atlas.py")
         check(get(root/(k+".json"))["digest"] == sha(root/(k+".parquet")), "atlas "+k)
     z = pd.read_parquet(root/"atlas.parquet")
-    check(len(z) == index["tests"] == 2*get(STUDY/"selection.json")["paths"], "atlas denominator")
+    check(len(z) == index["tests"] == 2*candidate_lock(WORK/"discovery/selection.json")["paths"], "atlas denominator")
     check(np.allclose(adjusted(z.common), z.holm) and z.loc[~z.complete].common.eq(1).all(), "atlas adjustments")
     for k, t in z.groupby("model"):
         n = index["summary"][k]

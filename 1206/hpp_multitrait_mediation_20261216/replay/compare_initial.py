@@ -10,7 +10,6 @@ from inventory import STUDY, WORK, check, sha
 from workflow import get, sources
 
 OLD = "e6c3e338c0cfd9b35e3b17d4de85c7ed3f3ed37a4a6a313f6eb89dbc9ce34902"
-PARENT = "d56aab9907dd4e504816ca60730cf2ead0be95411748389f8963279f0101c0b6"
 
 
 def history(x, y):
@@ -36,7 +35,6 @@ def history(x, y):
 def run(x, y):
     x, y = x.resolve(), y.resolve()
     check(x != y and x.is_dir() and y.is_dir(), "distinct run directories")
-    check(sha(STUDY/"sha256.json") == PARENT, "parent manifest")
     sources()
     history(x, y)
     # Use only links in a disposable view of the initial run. Preserve both originals.

@@ -11,8 +11,10 @@ from zipfile import ZipFile
 
 SCRIPT = Path(__file__).resolve()
 BASE = SCRIPT.parents[1]
+sys.path.insert(0, str(BASE))
+import integrity
 FOLDERS = ("specificity", "panel_ranks", "prior_dxa", "replay")
-EXPECTED = "50c3aa05c877cc3b086a9da9028a025433c82b82e71c6c65c77fc47846725efd"
+EXPECTED = "bdaed149d247be2dd3e0cd07ce7e3cf1abeb3e678800ee75630b2c31c708d18e"
 OUTS = {"specificity": "summary.json", "panel_ranks": "estimates.json", "prior_dxa": "estimates.json"}
 
 
@@ -29,14 +31,31 @@ def sources():
     tree = {}
     for folder in (BASE, *[BASE/d for d in FOLDERS]):
         for path in folder.iterdir():
-            if path.suffix not in (".py", ".md", ".json") or path == SCRIPT:
+            if path == SCRIPT or path.is_dir() or path.name == ".gitattributes":
                 continue
-            require(not path.is_symlink() and path.is_file(), "unexpected source entry")
+            require(path.suffix == ".py" and not path.is_symlink() and path.is_file(), "unexpected source entry")
             tree[path.relative_to(BASE).as_posix()] = digest(path.read_bytes())
     checksum = digest(json.dumps(tree, sort_keys=True).encode())
     print("BUNDLE", len(tree), checksum, flush=True)
     print("CHECKER", digest(SCRIPT.read_bytes()), flush=True)
     require(checksum == EXPECTED, "source version or paths have changed")
+
+
+# Compare original private archives without copying any of their contents to the source tree.
+LEGACY = {'.': 'd56aab9907dd4e504816ca60730cf2ead0be95411748389f8963279f0101c0b6',
+ 'panel_ranks': 'd6641ef910f9e32993d2f4d3d93bd1e3b9cbd31c4f2e634838b21d03c0756138',
+ 'prior_dxa': 'afdd624755bf531fadc79ff76c5e6442d8655c431f0c86d488caa956a9ca5b8a',
+ 'specificity': 'fb7c6261e5e73a88087d51047b8e0865db2389d890d3a2866b66e819b9c72e33',
+ 'support': '67cea73425ab4921f4c91788e809db8785ff6dfc6ec75411b523b64ae901f3fb'}
+
+
+def old_version(record, folder):
+    if record["parent"] == LEGACY["."]:
+        require(record["source"] == LEGACY[folder], "historical module version")
+        return True
+    require(record["parent"] == integrity.verify(BASE), "parent version")
+    require(record["source"] == integrity.verify(BASE/folder), "module version")
+    return False
 
 
 def compare_all(old, new):
@@ -51,8 +70,7 @@ def compare_all(old, new):
         a, b = [(root/folder/name).read_bytes() for root in (old, new)]
         x, y = json.loads(a), json.loads(b)
         for data in (x, y):
-            require(data["parent"] == digest((BASE/"sha256.json").read_bytes()), "parent version")
-            require(data["source"] == digest((BASE/folder/"sha256.json").read_bytes()), "module version")
+            old_version(data, folder)
         n = compare(x, y)
         print("COMPARED", folder, n, "exact", a == b, flush=True)
 
@@ -79,7 +97,7 @@ def members(data, directory, expected=None, must=()):
 def archives(work, tag, extra):
     require(tag.isalnum() and extra.isalnum(), "archive labels")
     def verify(label, files=None):
-        f = BASE/("results_"+label+"_TRE_ONLY.zip")
+        f = work/"archives"/("results_"+label+"_TRE_ONLY.zip")
         data = f.read_bytes()
         required = ("paper/table_fixed.csv", "paper/plot_constraint.txt", "exploratory/diary_checked.json",
                     "reserved/replication.json", "outside/replication.json") if files is None else ()
@@ -90,14 +108,24 @@ def archives(work, tag, extra):
     s = work/"specificity"
     files = {key: (s/key).read_bytes() for key in ["summary.json", "benchmark.txt", "locked.txt",
                                                    "figures/specificity.png", "figures/specificity.svg"]}
-    files["support.sha256"] = (digest((BASE/"specificity/support.py").read_bytes())+"\n").encode()
+    legacy = old_version(json.loads(files["summary.json"]), "specificity")
+    version = LEGACY["support"] if legacy else digest((BASE/"specificity/support.py").read_bytes())
+    files["support.sha256"] = (version+"\n").encode()
     verify("specificity_"+extra, files)
     for folder, module, label in [("panel_ranks", "ranks", "ranks"), ("prior_dxa", "earlier", "prior_dxa")]:
         from importlib import import_module
         tabulate = import_module(folder+"."+module).short_text
         data = (work/folder/"estimates.json").read_bytes()
-        verify(label+"_"+extra, {"estimates.json": data, "summary.txt": tabulate(json.loads(data)),
-                                "sha256.json": (BASE/folder/"sha256.json").read_bytes()})
+        record = json.loads(data)
+        if old_version(record, folder):
+            path = work/"archives"/("results_"+label+"_"+extra+"_TRE_ONLY.zip")
+            with ZipFile(io.BytesIO(path.read_bytes())) as z:
+                manifest = z.read("sha256.json")
+            require(digest(manifest) == LEGACY[folder], "historical manifest")
+        else:
+            manifest = integrity.source_manifest(BASE/folder)
+        verify(label+"_"+extra, {"estimates.json": data, "summary.txt": tabulate(record),
+                                "sha256.json": manifest})
 
 
 def main():
@@ -109,7 +137,6 @@ def main():
     sources()
     for var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
         os.environ[var] = "1"
-    sys.path.insert(0, str(BASE))
     if args.tests:
         for folder in (".", *FOLDERS):
             subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", folder, "-q"],

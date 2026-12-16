@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from breadth import assemble, group
+from integrity import candidate_lock
 from inventory import FAM, PID, STUDY, WORK, check, sha, write
 from paths import adjusted, path
 from phenotypes import PANEL, FUTURE, panel
@@ -19,9 +20,10 @@ def read_json(p):
 
 
 def verify(lockfile):
-    lock = read_json(lockfile)
     sealed = WORK / "discovery" / "selection.json"
-    check(lock["selection_sha256"] == sha(sealed), "selection digest")
+    lock = candidate_lock(sealed)
+    if lockfile is not None:
+        check(lock == read_json(lockfile), "selection digest")
     src = read_json(sealed)
     for k, val in src["code"].items():
         check(sha(STUDY / k) == val, "source differs " + k)
@@ -32,7 +34,7 @@ def verify(lockfile):
             print("correct transcription for slot", i, orig)
     check(matrix == lock["selected"] and src["tests"] == lock["paths"]
           and src["endpoints"] == lock["traits"] and src["bh"] == lock["bh05_paths"]
-          and src["bh_endpoints"] == lock["bh05_traits"], "public and private lock differ")
+          and src["bh_endpoints"] == lock["bh05_traits"], "selection and matrix differ")
     print("LOCK VERIFIED", sha(sealed), flush=True)
     return src, sha(sealed)
 
@@ -89,10 +91,10 @@ def summarize(dev, fixed, selected, scores):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("role", choices=["check", "reserved", "outside"])
-    ap.add_argument("--lockfile", type=str, default="selection.json")
+    ap.add_argument("--lockfile", type=str)
     args = ap.parse_args()
     start = time.monotonic()
-    src, lock = verify(STUDY / args.lockfile)
+    src, lock = verify(STUDY / args.lockfile if args.lockfile else None)
     if args.role == "check":
         return
     root = WORK / args.role

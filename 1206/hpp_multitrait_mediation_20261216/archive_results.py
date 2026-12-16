@@ -1,20 +1,20 @@
-"""Save summaries and resampling results inside the study. Never archive participant inputs."""
+"""Save summaries and resampling results in the private workspace. Never archive participant inputs."""
 import argparse
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from inventory import STUDY, WORK, check, sha
+from integrity import archive_dir
+from inventory import WORK, check, sha
 
 
 def save(tag):
     check(tag.isalnum(), "tag")
-    out = STUDY/("results_"+tag+"_TRE_ONLY.zip")
+    out = archive_dir(WORK)/("results_"+tag+"_TRE_ONLY.zip")
     check(not out.exists(), "already present")
-    archive = WORK/out.name
     names = []
-    with ZipFile(archive, "x", compression=ZIP_DEFLATED, compresslevel=4) as z:
+    with ZipFile(out, "x", compression=ZIP_DEFLATED, compresslevel=4) as z:
         for p in sorted(WORK.rglob("*")):
             rel = p.relative_to(WORK)
-            if not p.is_file() or p.is_symlink() or p.stat().st_size == 0:
+            if rel.parts[0] == "archives" or not p.is_file() or p.is_symlink() or p.stat().st_size == 0:
                 continue
             if rel.parts[0] in ("source_history", "projection", "inputs", "repeat", "legacy") and p.suffix != ".json":
                 continue
@@ -24,10 +24,8 @@ def save(tag):
             if keep:
                 z.write(p, rel.as_posix())
                 names.append(rel.as_posix())
-    with ZipFile(archive) as z:
+    with ZipFile(out) as z:
         check(z.testzip() is None and names == z.namelist(), "zip verification")
-    out.write_bytes(archive.read_bytes())
-    check(sha(archive) == sha(out), "study archive verification")
     print("SAVED", out.name, len(names), out.stat().st_size, sha(out), flush=True)
 
 
