@@ -90,6 +90,7 @@ JOBS=(
     Job("fiber_nmr","fiber_nmr","fiber_bridge"),
     Job("fiber_constraints","fiber_constraints","fiber_partition"),
     Job("fiber_deltas","fiber_deltas","fiber_tracking"),
+    Job("fiber_resolution","fiber_resolution","fiber_constraints"),
 )
 
 
