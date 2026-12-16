@@ -136,22 +136,12 @@ def eval_role(arrays,models,j):
     def select(key):
         return j[flags[key][j]]
     a=select("primary")
-    b=select("same")
     for i,name in enumerate(X):
         z=products(np.column_stack([base[a],assay[a,0]]),x[a,i],alt[a,i],lipid[a,i])[:,0]
         for k,r in zip(m.CORE,z,strict=True):
             out[name+"_"+k]=r
         out[name+"_gap"]=abs(z[1])-abs(z[2])
         out[name+"_signed"]=z[1]-z[2]
-        y=np.column_stack([lipid[b,i],full[b,:2]])
-        u=products(np.column_stack([device[b],assay[b,0]]),x[b,i],alt[b,i],y)
-        for k,tag in enumerate(["lipid","fat","cgm"]):
-            out[name+"_"+tag+"_same"]=u[0,k]
-            out[name+"_"+tag+"_contrast"]=u[1,k]-u[2,k]
-        direction=-1 if name=="fiber" else 1
-        v=u[1]-u[2]
-        out[name+"_difference"]=v[0]-direction*v[1]
-        out[name+"_absolute_difference"]=abs(u[1,0])-abs(u[2,0])-abs(u[1,1])+abs(u[2,1])
     b=select("history")
     cc=base[b]
     xx=x[b,1]
@@ -165,6 +155,25 @@ def eval_role(arrays,models,j):
         out[tag+"_base"]=a[k]
         out[tag+"_adjusted"]=q[k]
         out[tag+"_removed"]=a[k]-q[k]
+    return out
+
+
+def eval_overlap(arrays,models,j):
+    """Pool the small three-outcome intersection with a panel indicator."""
+    _,device,full,x,assay,_,flags=arrays
+    _,_,alt,lipid=models
+    b=j[flags["same"][j]]
+    out={}
+    for i,name in enumerate(X):
+        y=np.column_stack([lipid[b,i],full[b,:2]])
+        u=products(np.column_stack([device[b],assay[b,0]]),x[b,i],alt[b,i],y)
+        for k,tag in enumerate(["lipid","fat","cgm"]):
+            out[name+"_"+tag+"_same"]=u[0,k]
+            out[name+"_"+tag+"_contrast"]=u[1,k]-u[2,k]
+        direction=-1 if name=="fiber" else 1
+        v=u[1]-u[2]
+        out[name+"_difference"]=v[0]-direction*v[1]
+        out[name+"_absolute_difference"]=abs(u[1,0])-abs(u[2,0])-abs(u[1,1])+abs(u[2,1])
     return out
 
 
@@ -200,7 +209,7 @@ def panels(tr,y,d,yy):
     same=valid&d[["meanCGM","fatmass","device"]].notna().all(1).to_numpy()
     history=valid&np.isfinite(tag)&hist.pre.notna().to_numpy()&hist.independent.eq(True).to_numpy()
     c=confounders(d,np.ones(len(d),bool))
-    device=confounders(d,np.ones(len(d),bool),True)
+    device=np.column_stack([confounders(d,np.ones(len(d),bool),True),d.holdout])
     features=np.column_stack([d.fatmass,d.meanCGM,tag])
     flags=dict(primary=valid,same=same,history=history)
     arrays=(c,device,features,d[X].to_numpy(float),np.column_stack([f,tf]),hist.pre.to_numpy(float),flags)
@@ -226,6 +235,7 @@ def prepare():
            y[cols].to_numpy(float),yy[cols].to_numpy(float),tr[s.FOLD].to_numpy(float))
     z,_=tp.data()
     check(z.index.isin(d.index).all(),"timed participants")
+    check(d.loc[arrays[-1]["same"],FAM].nunique()>=100,"shared panel families")
     z=z.reindex(d.index)
     temporal=(np.column_stack([arrays[0],d.holdout]),d.upf.to_numpy(float),
               z.past_tg.to_numpy(float),z.future_tg.to_numpy(float),z.past_tg.notna().to_numpy())
@@ -255,6 +265,7 @@ def draw(data,rep,ref=None):
         j=ids[sample(g)]
         results[role]=eval_role(arrays,models,j)
         selections.append(j)
+    results["overlap"]=eval_overlap(arrays,models,np.concatenate(selections))
     results["temporal"]=eval_time(temporal,models[0],np.concatenate(selections))
     return results,sizes
 
@@ -270,7 +281,7 @@ def anchors(original,groups,flags):
         o=original[role]
         sample={k:int(v[idx].sum()) for k,v in flags.items()}
         check(sample["primary"]==x[role]["rows"]["upf_profile"]["n"]
-              and sample["history"]==y[role]["n"] and sample["same"]>=100,"counts")
+              and sample["history"]==y[role]["n"],"counts")
         support[role]=sample
         for k in X:
             for name in m.CORE:
@@ -280,6 +291,7 @@ def anchors(original,groups,flags):
         for tag,w in prior["targets"].items():
             for p,q in [("base","basic"),("adjusted","past"),("removed","removed")]:
                 verify(o[tag+"_"+p],w["comparison"][q]["value"],tag+" "+p)
+    check(sum(v["same"] for v in support.values())>=100,"overlap support")
     for k,v in original["temporal"].items():
         r=[a for a in z if (a["x"],a["outcome"],a["model"],a["clock"])==("upf","tg","all_days",k)]
         verify(v,r[0]["ab"],k)

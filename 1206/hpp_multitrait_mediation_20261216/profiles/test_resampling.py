@@ -63,3 +63,17 @@ class Relearning(TestCase):
         rows=r.tp.fit(c,r.zscore(r.clipped(x)),r.zscore(r.clipped(z[:,1])),v,np.arange(n),sc)
         for k in o:
             self.assertAlmostEqual(rows[r.tp.STAGES.index(k)][0][2],o[k])
+
+    def test_uneven_overlap(self):
+        n=830
+        gen=np.random.default_rng(85)
+        c=np.column_stack([np.ones(n),gen.normal(size=(n,4)),np.arange(n)%2])
+        def m(k):
+            return gen.normal(size=(n,k))
+        flags={"same": (np.arange(n)%2==0)|(np.arange(n)<12),
+               "primary":np.ones(n,bool),"history":np.ones(n,bool)}
+        v=(c,c,m(3),m(2),m(2),m(1)[:,0],flags)
+        q=(m(2),m(2),m(8).reshape(n,2,4),m(2))
+        self.assertIn("fiber_difference",r.eval_overlap(v,q,np.arange(n)))
+        self.assertNotIn("fiber_difference",r.eval_role(v,q,np.arange(1,n,2)))
+        self.assertTrue(np.isfinite(list(r.eval_overlap(v,q,np.arange(n)).values())).all())
