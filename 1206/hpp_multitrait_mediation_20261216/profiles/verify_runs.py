@@ -106,6 +106,7 @@ JOBS=(
     Job("fiber_detection","fiber_detection","fiber_pca"),
     Job("fiber_multiplicity","fiber_multiplicity","fiber_detection"),
     Job("serum_cohort","serum_cohort","fiber_assay_dates"),
+    Job("serum_exposure","serum_exposure","serum_cohort"),
 )
 
 
