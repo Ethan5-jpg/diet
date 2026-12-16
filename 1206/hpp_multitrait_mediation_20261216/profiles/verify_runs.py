@@ -81,6 +81,7 @@ JOBS=(
     Job("fiber_bridge","fiber_bridge","fiber_anchor"),
     Job("fiber_tracking","fiber_tracking","fiber_forward"),
     Job("fiber_units","fiber_units","fiber_forward"),
+    Job("fiber_sites","fiber_sites","fiber_partition"),
 )
 
 
