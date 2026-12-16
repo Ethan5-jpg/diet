@@ -110,6 +110,7 @@ JOBS=(
     Job("serum_forward","serum_forward","serum_exposure"),
     Job("serum_intervals","serum_intervals","serum_forward"),
     Job("serum_refit","serum_refit","serum_forward"),
+    Job("serum_sensitivity","serum_sensitivity","serum_intervals"),
 )
 
 
