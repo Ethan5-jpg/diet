@@ -120,6 +120,7 @@ JOBS=(
     Job("serum_omnibus","serum_omnibus","serum_forward"),
     Job("serum_sites","serum_sites","serum_forward"),
     Job("serum_prediction","serum_prediction","serum_intervention"),
+    Job("serum_foods","serum_foods","serum_sensitivity"),
 )
 
 
