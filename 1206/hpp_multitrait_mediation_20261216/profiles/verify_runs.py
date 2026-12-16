@@ -87,6 +87,7 @@ JOBS=(
     Job("fiber_waist","fiber_waist","fiber_forward"),
     Job("fiber_serial","fiber_serial","fiber_partition"),
     Job("fiber_lab_visits","fiber_lab_visits","fiber_forward"),
+    Job("fiber_nmr","fiber_nmr","fiber_bridge"),
 )
 
 
