@@ -119,6 +119,7 @@ JOBS=(
     Job("serum_intervention","serum_intervention","serum_sensitivity"),
     Job("serum_omnibus","serum_omnibus","serum_forward"),
     Job("serum_sites","serum_sites","serum_forward"),
+    Job("serum_prediction","serum_prediction","serum_intervention"),
 )
 
 
