@@ -127,6 +127,7 @@ JOBS=(
     Job("serum_calibration","serum_calibration","serum_diaries"),
     Job("serum_clinical","serum_clinical","serum_extension"),
     Job("serum_acquisition","serum_acquisition","serum_extension"),
+    Job("serum_entry","serum_entry","serum_clinical"),
 )
 
 
