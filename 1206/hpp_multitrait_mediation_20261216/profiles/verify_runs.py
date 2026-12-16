@@ -95,6 +95,7 @@ JOBS=(
     Job("fiber_balances","fiber_balances","fiber_taxa"),
     Job("fiber_clock_swap","fiber_clock_swap","fiber_lag"),
     Job("fiber_preexposure","fiber_preexposure","fiber_partition"),
+    Job("fiber_nonlinear","fiber_nonlinear","fiber_constraints"),
 )
 
 
