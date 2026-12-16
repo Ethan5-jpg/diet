@@ -92,6 +92,7 @@ JOBS=(
     Job("fiber_deltas","fiber_deltas","fiber_tracking"),
     Job("fiber_resolution","fiber_resolution","fiber_constraints"),
     Job("fiber_taxa","fiber_taxa","fiber_resolution"),
+    Job("fiber_balances","fiber_balances","fiber_taxa"),
 )
 
 
