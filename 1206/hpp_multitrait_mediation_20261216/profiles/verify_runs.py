@@ -65,6 +65,7 @@ JOBS=(
     Job("contrast_time","contrast_time","complexity"),
     Job("direction","direction","contrast_time"),
     Job("paired_history","paired_history","contrast_time"),
+    Job("components","components","paired_history"),
 )
 
 
@@ -114,6 +115,8 @@ def check_job(root,job,code,done,base):
         require(item.get("sweep")==code["sweep"],"sweep source "+job.script)
     if job.script in ("balanced","retrain_changes","contrast_boot","direction"):
         require(item.get("resampling")==code["resampling"],"resampling source")
+    if job.script=="components":
+        require(item.get("full")==done["complexity"],"matched sample estimates")
     if job.script=="paired_history":
         require(item.get("adjustment")==code["attenuation"],"adjustment source")
     if job.script=="contrast_time":
