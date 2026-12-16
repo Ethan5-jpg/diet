@@ -30,7 +30,11 @@ EXPOSURES=("fiber","upf","carb","protein","kcal","sodium")
 def nonplant(t):
     cols=["diet_"+k+"_intake" for k in FREQUENCY]+["diet_"+k for k in CATEGORIES]
     cols.extend(v for k in DRINKS for v in co.fields(k))
+    # Preserve the source spelling only at the schema boundary.
+    alias={"diet_vegetarian_indicator":"diet_vegeterian_indicator"}
+    cols=[alias.get(k,k) for k in cols]
     raw=co.baseline(read(co.FORM,KEY+["collection_date"]+cols,t))
+    raw=raw.rename(columns={v:k for k,v in alias.items()})
     v=raw.loc[~raw.duplicated(PID,keep=False)].set_index(PID).reindex(t.index)
     check(date(v.collection_date).eq(t.question).all(),"same survey")
     return encode(v)
