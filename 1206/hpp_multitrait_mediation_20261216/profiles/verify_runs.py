@@ -75,6 +75,7 @@ JOBS=(
     Job("fiber_echo","fiber_echo","fiber_lag"),
     Job("fiber_refits","fiber_refits","fiber_echo"),
     Job("fiber_brackets","fiber_brackets","sweep"),
+    Job("fiber_tags","fiber_tags","sweep"),
 )
 
 
