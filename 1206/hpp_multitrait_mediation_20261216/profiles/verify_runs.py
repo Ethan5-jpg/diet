@@ -121,6 +121,7 @@ JOBS=(
     Job("serum_sites","serum_sites","serum_forward"),
     Job("serum_prediction","serum_prediction","serum_intervention"),
     Job("serum_foods","serum_foods","serum_sensitivity"),
+    Job("serum_extension","serum_extension","serum_exposure"),
 )
 
 
@@ -172,6 +173,8 @@ def check_job(root,job,code,done,base):
         require(item.get("resampling")==code["resampling"],"resampling source")
     if job.script=="diary_error":
         require(item.get("bootstrap_source")==code["contrast_boot"],"diary bootstrap source")
+    if job.script=="serum_extension":
+        require(item.get("forward")==code["serum_forward"],"serum scoring algorithm")
     if job.script=="serum_sites":
         require(item.get("sites")==code["fiber_sites"] and item.get("sensitivity")==code["serum_sensitivity"],
                 "comparison definitions")
