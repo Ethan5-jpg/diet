@@ -88,6 +88,7 @@ JOBS=(
     Job("fiber_serial","fiber_serial","fiber_partition"),
     Job("fiber_lab_visits","fiber_lab_visits","fiber_forward"),
     Job("fiber_nmr","fiber_nmr","fiber_bridge"),
+    Job("fiber_constraints","fiber_constraints","fiber_partition"),
 )
 
 
@@ -139,6 +140,9 @@ def check_job(root,job,code,done,base):
         require(item.get("resampling")==code["resampling"],"resampling source")
     if job.script=="diary_error":
         require(item.get("bootstrap_source")==code["contrast_boot"],"diary bootstrap source")
+    if job.script=="fiber_constraints":
+        require(item.get("resampling")==code["resampling"] and
+                item.get("sharing")==code["sharing"],"projection constraints")
     if job.script=="fiber_increment":
         require(item.get("forecast")==code["forecast"],"prediction utilities")
     if job.script=="fiber_units":
