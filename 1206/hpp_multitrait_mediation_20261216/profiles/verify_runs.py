@@ -140,6 +140,7 @@ JOBS=(
     Job("serum_overlap","serum_overlap","serum_selection"),
     Job("serum_shared_score","serum_shared_score","serum_change_score"),
     Job("serum_overlap_refit","serum_overlap_refit","serum_overlap"),
+    Job("serum_confounding","serum_confounding","serum_intervention"),
 )
 
 
