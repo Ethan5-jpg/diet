@@ -93,6 +93,9 @@ def probe(d,cal,ref,tables):
     subsets={"paired":group.to_numpy()} if not ref else {}
     if ref=="stool":
         subsets={"stricter":group.to_numpy(),"scan_before":v.stool_date.lt(t["first"]).to_numpy()}
+        if np.array_equal(subsets["stricter"],subsets["scan_before"]):
+            subsets.pop("scan_before")
+            out["stricter_equals_scan_before"]=True
         out["same_prior_in_stricter"]=int((v.stool_date.eq(v.diary_date)&group).sum())
     if not ref:
         subsets.update(heldout=t.role.isin(io.s.EVAL).to_numpy(),
@@ -133,7 +136,7 @@ def main():
     panels={ref or "later":probe(d,cal,ref,tables) for ref in ("","stool","diary")}
     contrasts=[r["contrast"] for a in panels.values() for r in a["splits"].values()]
     outcomes=[r for a in panels.values() for v in a["components"].values() for r in v.values()]
-    counts=st.correct(contrasts,"holm"),st.correct(outcomes,"holm")
+    counts=int(st.correct(contrasts,"holm")),int(st.correct(outcomes,"holm"))
     for k,v in panels.items():
         print(k,v["n"],v.get("same_prior_in_stricter"),v.get("correlation"))
         for name,r in v["sensitivity"].items():
