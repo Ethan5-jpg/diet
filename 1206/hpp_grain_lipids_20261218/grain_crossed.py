@@ -26,10 +26,24 @@ CONTRAST={"bread_pce":(1,0,0,0),"cereal_pce":(0,1,0,0),
           "cross":(1,-1,-1,1)}
 
 
+def standardize_pairs(y0,y1):
+    """Center each visit and divide by that lipid's own follow-up SD."""
+    check(y0.shape==y1.shape and y0.ndim==2 and y0.shape[1]==len(LIPIDS),
+          "aligned blood draws")
+    check(np.isfinite(y0).all() and np.isfinite(y1).all() and
+          np.all(y1.std(0,ddof=1)>0),"variable complete lipids")
+    # p.scaled expects a single lipid with the two visits as columns.
+    pairs=np.stack([p.scaled(np.c_[early,late]) for early,late in zip(y0.T,y1.T)],axis=2)
+    return pairs[:,0,:],pairs[:,1,:]
+
+
 def fit(c,x,m,fam,y):
     # All columns aligned. Two exposure terms per organism and outcome.
     ctl=np.c_[c,x,m]
     inter=np.c_[x*m[:,0,None],x*m[:,1,None]]
+    q=p.orthogonal(ctl)
+    check(np.linalg.matrix_rank(inter-q@(q.T@inter))==4,
+          "four identifiable interaction terms")
     ans=[r.delete(ctl,inter,v,fam) for v in y.T]
     out={}
     cross=np.array(CONTRAST["cross"])
@@ -71,7 +85,7 @@ def main():
             h=p.groups(v["family"][idx])
             m=p.io.dosage(v["logs"][idx])
             xx=p.io.dosage(x[idx])
-            low,hi=p.scaled(y0[idx]),p.scaled(y1[idx])
+            low,hi=standardize_pairs(y0[idx],y1[idx])
             check(len(h)>60,"paired support")
             for model in ("base","both","delta"):
                 c=models["base" if model=="delta" else model][idx]
