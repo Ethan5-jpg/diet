@@ -137,6 +137,7 @@ JOBS=(
     Job("serum_transport","serum_transport","serum_orthogonal_assay"),
     Job("serum_selection","serum_selection","serum_intervention"),
     Job("serum_change_score","serum_change_score","serum_intervention"),
+    Job("serum_overlap","serum_overlap","serum_selection"),
 )
 
 
