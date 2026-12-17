@@ -40,6 +40,16 @@ DEP={
     "class_shift":("history_panel","lysope_specificity"),
     "molecule_cv":("lysope_detail",),
     "real_diary":("primary",),
+    "pe_refit":("class_shift",),
+    "nmr_detail":("external_panels",),
+    "late_path":("clinical_later",),
+    "diary_tg":("nmr_detail",),
+    "paired_diet":("trajectory",),
+    "tg_path":("diary_tg",),
+    "product_agreement":("paired_diet",),
+    "tg_times":("diary_tg","stable_cv"),
+    "product_oof":("product_agreement",),
+    "curve_panel":("primary","class_shift","lysope_detail","dxa_regions","diary_tg"),
 }
 
 
