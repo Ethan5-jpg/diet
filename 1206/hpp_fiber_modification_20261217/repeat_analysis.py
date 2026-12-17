@@ -50,6 +50,9 @@ DEP={
     "tg_times":("diary_tg","stable_cv"),
     "product_oof":("product_agreement",),
     "curve_panel":("primary","class_shift","lysope_detail","dxa_regions","diary_tg"),
+    "community_serum":("curve_panel",),
+    "repeat_tg":("tg_times",),
+    "selected_cv":("class_shift","trajectory","dxa_regions","curve_panel"),
 }
 
 
