@@ -53,6 +53,7 @@ DEP={
     "community_serum":("curve_panel",),
     "repeat_tg":("tg_times",),
     "selected_cv":("class_shift","trajectory","dxa_regions","curve_panel"),
+    "pe_search":("selected_cv","class_shift"),
 }
 
 
