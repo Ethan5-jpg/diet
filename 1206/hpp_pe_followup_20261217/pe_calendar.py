@@ -70,13 +70,18 @@ def raw_audit(t):
     return out
 
 
+def assay_fields(names):
+    check(all(k.startswith("lipid:") for k in names),"lipid annotation")
+    return [k.split(":",1)[1] for k in names]
+
+
 def calendar(r):
     t,_=rec.da.cohort()
     t=t.loc[~t[FAM].isin(r.t[FAM])]
-    v=read(raw("lipid"),KEY+["collection_date",*[k.split(":")[1] for k in r.names]],t)
+    fields=assay_fields(r.names)
+    v=read(raw("lipid"),KEY+["collection_date",*fields],t)
     v=v.loc[v.cohort.eq("10k")].copy()
     v["date"]=date(v.collection_date)
-    fields=[k.split(":")[1] for k in r.names]
     valid=np.isfinite(v[fields].to_numpy(float)).sum(1)>=4
     v=v.loc[valid&v.date.notna()&~v.duplicated([PID,"date"],keep=False)]
     q=rec.da.daily(t)
