@@ -141,6 +141,7 @@ JOBS=(
     Job("serum_shared_score","serum_shared_score","serum_change_score"),
     Job("serum_overlap_refit","serum_overlap_refit","serum_overlap"),
     Job("serum_confounding","serum_confounding","serum_intervention"),
+    Job("serum_prior_panel","serum_prior_panel","serum_halves"),
 )
 
 
@@ -196,6 +197,8 @@ def check_job(root,job,code,done,base):
         require(item.get("forward")==code["serum_forward"],"serum scoring algorithm")
     if job.script=="serum_coupling":
         require(item.get("timing")==code["serum_acquisition"],"collection hour method")
+    if job.script=="serum_prior_panel":
+        require(item.get("species")==done["serum_species"],"prior class contributions")
     if job.script=="serum_overlap_refit":
         require(item.get("refit")==done["serum_refit"],"score refit method")
     if job.script=="serum_shared_score":
