@@ -133,6 +133,7 @@ JOBS=(
     Job("serum_coupling","serum_coupling","serum_intervals"),
     Job("serum_persistence","serum_persistence","serum_intervention"),
     Job("serum_separate","serum_separate","serum_refit"),
+    Job("serum_halves","serum_halves","serum_persistence"),
 )
 
 
@@ -188,6 +189,8 @@ def check_job(root,job,code,done,base):
         require(item.get("forward")==code["serum_forward"],"serum scoring algorithm")
     if job.script=="serum_coupling":
         require(item.get("timing")==code["serum_acquisition"],"collection hour method")
+    if job.script=="serum_halves":
+        require(item.get("species")==done["serum_species"],"score partition")
     if job.script=="serum_separate":
         require(item.get("resampling")==code["resampling"] and
                 item.get("ordered")==done["serum_order_refit"],"separate training methods")
