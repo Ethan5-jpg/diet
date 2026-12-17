@@ -60,11 +60,11 @@ def main():
     p.result("pe_stool_pair")
     p.result("pe_history_slopes")
     r=p.cohort()
-    v=pair.flank.late(r)
+    later_raw=pair.flank.late(r)
     u=r.raw[r.sel]
     a=np.log1p(pair.ck.codes(r.t)[pair.ck.COOK])
     before=np.isfinite(a)
-    keep=before&np.isfinite(v).all(1)
+    keep=before&np.isfinite(later_raw).all(1)
     d=r.d[keep]
     g=p.groups(r.g[keep])
     check(before.sum()==124 and keep.sum()==111 and d.sum()==55,"same paired households")
@@ -74,7 +74,7 @@ def main():
     meta={}
     rows={}
     for label,idx in (("T",[0,1,2]),("RE",[0,2]),("E",[2])):
-        raw=np.column_stack([np.log1p(m[:,idx].sum(1)/.0001) for m in (u,v)])
+        raw=np.column_stack([np.log1p(m[:,idx].sum(1)/.0001) for m in (u,later_raw)])
         quartile=np.asarray(series["form."+label]["percent"])/100.
         z,levels=fixed(raw[keep],raw[before,0],np.log1p(quartile/.0001))
         cover=[portions.support(x,m,d,points,levels) for m in z.T]
@@ -91,9 +91,9 @@ def main():
                 rows.update({prefix+"."+k:v for k,v in result.items()})
             for role in ROLES:
                 for name in TERMS:
-                    v=[rows[".".join((label,model,phase,role,name))]["beta"]
+                    values=[rows[".".join((label,model,phase,role,name))]["beta"]
                        for phase in ("prior","follow","change")]
-                    check(np.isclose(v[1]-v[0],v[2]),"time direction")
+                    check(np.isclose(values[1]-values[0],values[2]),"time direction")
     contrasts=[v for k,v in rows.items() if k.split(".")[-1] in ("difference","joint_diff")]
     check(len(contrasts)==144 and len(rows)==504,"timing contrasts")
     p.st.correct(contrasts,"holm")
